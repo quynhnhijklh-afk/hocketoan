@@ -137,11 +137,12 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
-        <div id="sync-status-badge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-slate-600 text-xs font-bold border border-cream-200 transition">
+        <button type="button" id="sync-status-badge" onclick="window.cloudSyncStatus === 'online' ? syncAllToCloud() : openOfflineSyncModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-slate-600 text-xs font-bold border border-cream-200 transition cursor-pointer hover:opacity-90" title="Bấm để xem trạng thái hoặc hướng dẫn bật đồng bộ Online">
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span>Đang kết nối...</span>
-        </div>
-        <button onclick="syncAllToCloud()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs sm:text-sm font-bold shadow-sm transition" title="Đẩy toàn bộ đề & tài liệu của bạn lên kho dùng chung">
+        </button>
+        <button onclick="syncAllToCloud()" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs sm:text-sm font-bold shadow-sm transition" title="Đẩy toàn bộ đề & tài liệu của bạn lên kho dùng chung">
+          <span id="sync-status-dot" class="md:hidden w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
           <span>☁️</span>
           <span class="hidden sm:inline">Đồng bộ</span>
         </button>
@@ -192,54 +193,123 @@
 
   <!-- Firebase Cloud Sync Module -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // =====================================================================
+    // ⚙️ CHỖ DÁN MÃ KẾT NỐI ĐỂ BẬT CHỮ XANH "ĐỒNG BỘ CHUNG • ONLINE"
+    // Khi bạn tải file index.html về tự tạo web (GitHub Pages / Netlify / Vercel...),
+    // hãy dán các giá trị firebaseConfig của bạn vào giữa cặp { ... } bên dưới.
+    // =====================================================================
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'studybunny-kt-default';
     let firebaseConfig = null;
     try {
-      firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+      } else if (
+        MANUAL_FIREBASE_CONFIG &&
+        MANUAL_FIREBASE_CONFIG.apiKey.trim() &&
+        MANUAL_FIREBASE_CONFIG.projectId.trim()
+      ) {
+        firebaseConfig = MANUAL_FIREBASE_CONFIG;
+      }
     } catch (e) {
       firebaseConfig = null;
     }
 
+    window.cloudSyncStatus = 'connecting';
+    window.cloudSyncError = '';
+
+    function formatSyncError(err) {
+      const code = (err && err.code) ? String(err.code) : '';
+      const msg = (err && err.message) ? String(err.message) : '';
+      if (code.includes('configuration-not-found') || code.includes('operation-not-allowed')) {
+        return 'Bạn chưa bật đăng nhập Ẩn danh (Anonymous) trong Authentication → Sign-in method.';
+      }
+      if (code.includes('permission-denied')) {
+        return 'Kho dữ liệu đang chặn quyền đọc/ghi. Hãy mở mục Rules và dán đoạn Rules mẫu (cho phép request.auth != null).';
+      }
+      if (code.includes('api-key-not-valid') || code.includes('invalid-api-key')) {
+        return 'Mã apiKey dán vào chưa đúng. Hãy kiểm tra lại mục MANUAL_FIREBASE_CONFIG trong file index.html.';
+      }
+      if (code.includes('unauthorized-domain')) {
+        return 'Tên miền web chưa được thêm vào mục Authentication → Settings → Authorized domains.';
+      }
+      if (window.location.protocol === 'file:') {
+        return 'Bạn đang mở file trực tiếp trên máy (file://). Hãy đưa file lên Netlify / Vercel / GitHub Pages (https://) để kết nối Online nhé!';
+      }
+      return msg || 'Không kết nối được tới máy chủ đồng bộ.';
+    }
+
     function updateSyncBadge(status, text) {
+      window.cloudSyncStatus = status;
       const el = document.getElementById('sync-status-badge');
-      if (!el) return;
-      if (status === 'online') {
-        el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-50 text-mint-700 text-xs font-bold border border-mint-200 transition';
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${text || 'Đồng bộ chung • Online'}</span>`;
-      } else if (status === 'offline') {
-        el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush-50 text-blush-500 text-xs font-bold border border-blush-200 transition';
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${text || 'Chế độ cục bộ'}</span>`;
-      } else {
-        el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-slate-600 text-xs font-bold border border-cream-200 transition';
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>${text || 'Đang kết nối...'}</span>`;
+      const dot = document.getElementById('sync-status-dot');
+      if (el) {
+        if (status === 'online') {
+          el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-50 text-mint-700 text-xs font-bold border border-mint-200 transition cursor-pointer hover:opacity-90';
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${text || 'Đồng bộ chung • Online'}</span>`;
+        } else if (status === 'offline') {
+          el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush-50 text-blush-500 text-xs font-bold border border-blush-200 transition cursor-pointer hover:opacity-90';
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${text || 'Chế độ cục bộ'}</span>`;
+        } else {
+          el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-slate-600 text-xs font-bold border border-cream-200 transition cursor-pointer hover:opacity-90';
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>${text || 'Đang kết nối...'}</span>`;
+        }
+      }
+      if (dot) {
+        if (status === 'online') dot.className = 'md:hidden w-2 h-2 rounded-full bg-emerald-300';
+        else if (status === 'offline') dot.className = 'md:hidden w-2 h-2 rounded-full bg-rose-300';
+        else dot.className = 'md:hidden w-2 h-2 rounded-full bg-amber-300 animate-pulse';
       }
     }
 
     async function initCloudSync() {
+      updateSyncBadge('connecting', 'Đang kết nối...');
+      window.cloudSyncError = '';
       if (!firebaseConfig) {
+        if (window.location.protocol === 'file:') {
+          window.cloudSyncError = 'Bạn đang mở file trực tiếp trên máy (file://) và chưa dán mã kết nối vào MANUAL_FIREBASE_CONFIG. Hãy dán mã rồi đưa web lên Netlify / GitHub Pages / Vercel nhé!';
+        } else {
+          window.cloudSyncError = 'File index.html chưa có mã kết nối kho dữ liệu chung. Hãy dán thông số vào mục MANUAL_FIREBASE_CONFIG trong file code để hiện chữ xanh Online nhé!';
+        }
         updateSyncBadge('offline', 'Chế độ cục bộ');
-        return;
+        return false;
       }
       try {
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
+          try {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } catch (tokenErr) {
+            console.warn('Đăng nhập token thất bại, chuyển sang ẩn danh:', tokenErr);
+            await signInAnonymously(auth);
+          }
         } else {
           await signInAnonymously(auth);
         }
 
         if (!auth.currentUser) {
+          window.cloudSyncError = 'Chưa xác thực được phiên đồng bộ.';
           updateSyncBadge('offline', 'Chưa xác thực');
-          return;
+          return false;
         }
 
         window.cloudSync = {
@@ -278,6 +348,7 @@
           },
           (err) => {
             console.error('Lỗi đồng bộ tài liệu:', err);
+            window.cloudSyncError = formatSyncError(err);
             updateSyncBadge('offline', 'Lỗi đồng bộ');
           }
         );
@@ -292,7 +363,11 @@
               window.onCloudQuizzesUpdate(items);
             }
           },
-          (err) => console.error('Lỗi đồng bộ đề thi:', err)
+          (err) => {
+            console.error('Lỗi đồng bộ đề thi:', err);
+            window.cloudSyncError = formatSyncError(err);
+            updateSyncBadge('offline', 'Lỗi đồng bộ');
+          }
         );
 
         const historyRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_history');
@@ -309,13 +384,20 @@
         );
 
         updateSyncBadge('online', 'Đồng bộ chung • Online');
+        return true;
       } catch (err) {
         console.error('Không thể khởi tạo đồng bộ đám mây:', err);
+        window.cloudSyncError = formatSyncError(err);
         updateSyncBadge('offline', 'Chế độ cục bộ');
+        return false;
       }
     }
 
-    initCloudSync();
+    window.retryCloudSync = () => {
+      window.cloudSyncReadyPromise = initCloudSync();
+      return window.cloudSyncReadyPromise;
+    };
+    window.cloudSyncReadyPromise = initCloudSync();
   </script>
 
   <script>
@@ -1471,8 +1553,17 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
 
     async function syncAllToCloud(onlySubjectId = null) {
       try {
+        // Nếu đang kết nối dở thì chờ kết nối xong trước
+        if (window.cloudSyncStatus === 'connecting' && window.cloudSyncReadyPromise) {
+          showToast('Đang kết nối kho dùng chung... ⏳', 'info');
+          await window.cloudSyncReadyPromise;
+        }
+        // Nếu vẫn chưa kết nối được, thử kết nối lại 1 lần nữa
+        if ((!window.cloudSync || !window.cloudSync.enabled) && typeof window.retryCloudSync === 'function') {
+          await window.retryCloudSync();
+        }
         if (!window.cloudSync || !window.cloudSync.enabled) {
-          showToast('Hiện web đang ở chế độ cục bộ (chưa kết nối cloud chung) nên chưa đồng bộ được nhé!', 'warning');
+          openOfflineSyncModal();
           return;
         }
         const subjectList = onlySubjectId ? [getSubject(onlySubjectId)] : SUBJECT_META;
@@ -1519,6 +1610,108 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
       } catch (e) {
         console.error('Lỗi syncAllToCloud:', e);
         showToast('Có lỗi khi đồng bộ: ' + (e.message || 'Không xác định'), 'error');
+      }
+    }
+
+    function openOfflineSyncModal() {
+      const reason = window.cloudSyncError || 'Môi trường mở web hiện tại chưa bật kết nối đồng bộ chung.';
+      openModal(`
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 fade-in border border-cream-200 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-800">☁️ Cách bật chữ xanh Online</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-cream-100 text-slate-500">✕</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-blush-50 border border-blush-200 text-xs text-rose-700 leading-relaxed">
+            <b>Lý do đang ở Chế độ cục bộ:</b> ${escapeHtml(reason)}
+          </div>
+          <div class="p-4 rounded-2xl bg-mint-50/70 border border-mint-200 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <div class="font-extrabold text-mint-700 text-sm">✨ 4 bước bật "Đồng bộ chung • Online" (miễn phí):</div>
+            <div><b>1.</b> Tạo project mới trên <b>Firebase Console</b> → chọn <b>Build → Authentication → Get started → Sign-in method → Anonymous → Bật (Enable)</b>.</div>
+            <div><b>2.</b> Vào <b>Build → Firestore Database → Create database</b> → vào tab <b>Rules</b>, dán đoạn quyền mẫu và bấm <b>Publish</b>:</div>
+            <button type="button" onclick="copyRulesSnippet()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mint-100 border border-mint-200 text-mint-700 font-bold transition">📋 Copy đoạn Rules mẫu</button>
+            <div><b>3.</b> Vào <b>Project settings</b> (bánh răng) → thêm Web App (<code>&lt;/&gt;</code>) → copy các thông số dán vào <code>MANUAL_FIREBASE_CONFIG</code> trong file <code>index.html</code>.</div>
+            <div><b>4.</b> Đưa file <code>index.html</code> lên <b>Netlify Drop / GitHub Pages / Vercel</b> (dùng link <code>https://</code>) là sẽ hiện chữ xanh <b>Đồng bộ chung • Online</b> nha! 🐰</div>
+          </div>
+          <div class="space-y-2.5 pt-1">
+            <button onclick="closeModal(); syncAllToCloud();" class="w-full py-2.5 px-4 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-sm font-bold transition">🔄 Thử kết nối lại</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportSharedBundle()" class="py-2.5 px-3 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 border border-blush-200 text-xs font-bold transition">📦 Xuất gói dữ liệu</button>
+              <label class="py-2.5 px-3 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 border border-cream-200 text-xs font-bold text-center cursor-pointer transition">
+                📥 Nhập gói dữ liệu
+                <input type="file" accept=".json" class="hidden" onchange="importSharedBundle(this.files[0])" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function copyRulesSnippet() {
+      const rules = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /artifacts/{appId}/public/data/{col}/{docId} {\n      allow read, write: if request.auth != null;\n    }\n  }\n}`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = rules;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Đã copy đoạn Rules mẫu! Dán vào Firestore → Rules nhé 📋', 'success');
+      } catch (e) {
+        showToast('Không copy tự động được, bạn hãy mở hướng dẫn và copy thủ công nhé.', 'warning');
+      }
+    }
+
+    function exportSharedBundle() {
+      const payload = {
+        exportedAt: Date.now(),
+        docs: {},
+        quizzes: {}
+      };
+      SUBJECT_META.forEach(s => {
+        payload.docs[s.id] = (appData.docs[s.id] || []).filter(d => !d.isSample);
+        payload.quizzes[s.id] = (appData.quizzes[s.id] || []).filter(q => !q.isSample);
+      });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `StudyBunny_DuLieu_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Đã xuất gói dữ liệu! Gửi file này cho bạn bè để nhập vào web nhé 🐰', 'success');
+    }
+
+    async function importSharedBundle(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        let addedDocs = 0;
+        let addedQuizzes = 0;
+        SUBJECT_META.forEach(s => {
+          const incomingDocs = (data.docs && Array.isArray(data.docs[s.id])) ? data.docs[s.id] : [];
+          const existingDocIds = new Set((appData.docs[s.id] || []).map(d => d.id));
+          incomingDocs.forEach(d => {
+            if (!existingDocIds.has(d.id)) {
+              appData.docs[s.id].unshift(d);
+              addedDocs++;
+            }
+          });
+          const incomingQuizzes = (data.quizzes && Array.isArray(data.quizzes[s.id])) ? data.quizzes[s.id] : [];
+          const existingQuizIds = new Set((appData.quizzes[s.id] || []).map(q => q.id));
+          incomingQuizzes.forEach(q => {
+            if (!existingQuizIds.has(q.id)) {
+              appData.quizzes[s.id].push(q);
+              addedQuizzes++;
+            }
+          });
+        });
+        closeModal();
+        render();
+        showToast(`Đã nhập thành công ${addedQuizzes} bộ đề và ${addedDocs} tài liệu! 🎉`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('File gói dữ liệu không hợp lệ!', 'error');
       }
     }
 
