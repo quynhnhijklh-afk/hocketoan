@@ -150,6 +150,11 @@
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span>Đang kết nối...</span>
         </div>
+        <button id="sync-now-btn" onclick="syncAllNow()" title="Đồng bộ tài liệu & đề trắc nghiệm đã tải lên" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs sm:text-sm font-bold border border-blush-200 transition">
+          <span id="sync-now-icon">☁️</span>
+          <span class="hidden sm:inline">Đồng bộ</span>
+          <span id="sync-pending-count" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-coral-500 text-white text-[10px] leading-[18px] text-center font-extrabold"></span>
+        </button>
         <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-100 hover:bg-blush-50 text-slate-700 hover:text-blush-500 text-xs sm:text-sm font-semibold border border-cream-200 transition">
           <span>📜</span>
           <span class="hidden sm:inline">Lịch sử làm bài</span>
@@ -532,33 +537,149 @@
     let cloudQuizzes = [];
 
     // Hợp nhất dữ liệu mẫu + dữ liệu đồng bộ từ đám mây
+    // Giữ lại các mục tải lên trên máy nhưng CHƯA đồng bộ (synced === false) để không bị mất khi cloud cập nhật
     window.onCloudDocsUpdate = function(items) {
       cloudDocs = items || [];
+      const cloudIds = new Set(cloudDocs.map(d => d.id));
       SUBJECT_META.forEach(s => {
         const samples = defaultSeedData.docs[s.id] || [];
         const remotes = cloudDocs
           .filter(d => d.subjectId === s.id)
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        appData.docs[s.id] = [...remotes, ...samples];
+        const locals = (appData.docs[s.id] || []).filter(d => !d.isSample && d.synced === false && !cloudIds.has(d.id));
+        appData.docs[s.id] = [...locals, ...remotes, ...samples];
       });
-      if (state.view === 'home' || state.view === 'subject') {
-        render();
-      }
+      refreshAfterSync();
     };
 
     window.onCloudQuizzesUpdate = function(items) {
       cloudQuizzes = items || [];
+      const cloudIds = new Set(cloudQuizzes.map(q => q.id));
       SUBJECT_META.forEach(s => {
         const samples = defaultSeedData.quizzes[s.id] || [];
         const remotes = cloudQuizzes
           .filter(q => q.subjectId === s.id)
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        appData.quizzes[s.id] = [...samples, ...remotes];
+        const locals = (appData.quizzes[s.id] || []).filter(q => !q.isSample && q.synced === false && !cloudIds.has(q.id));
+        appData.quizzes[s.id] = [...samples, ...remotes, ...locals];
       });
-      if (state.view === 'home' || state.view === 'subject') {
-        render();
-      }
+      refreshAfterSync();
     };
+
+    /* ----- ĐỒNG BỘ THỦ CÔNG (tài liệu + đề trắc nghiệm) ----- */
+    let isSyncing = false;
+
+    function isCloudReady() {
+      return !!(window.cloudSync && window.cloudSync.enabled);
+    }
+
+    function countPendingSync() {
+      let n = 0;
+      SUBJECT_META.forEach(s => {
+        n += (appData.docs[s.id] || []).filter(d => !d.isSample && d.synced === false).length;
+        n += (appData.quizzes[s.id] || []).filter(q => !q.isSample && q.synced === false).length;
+      });
+      return n;
+    }
+
+    function updateSyncButton() {
+      const badge = document.getElementById('sync-pending-count');
+      const icon = document.getElementById('sync-now-icon');
+      if (!badge || !icon) return;
+      const n = countPendingSync();
+      if (n > 0) {
+        badge.textContent = n;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      icon.textContent = isSyncing ? '⏳' : '☁️';
+      icon.classList.toggle('animate-pulse', isSyncing);
+    }
+
+    function refreshAfterSync() {
+      if (state.view === 'home' || state.view === 'subject') render();
+      else updateSyncButton();
+    }
+
+    async function pushDocToCloud(docObj) {
+      const payload = { ...docObj };
+      delete payload.synced;
+      // Giới hạn kích thước document Firestore (< ~900KB) để không bị từ chối đồng bộ
+      let stripped = false;
+      if (JSON.stringify(payload).length > 900000) {
+        payload.dataUrl = null;
+        payload.contentText = (payload.contentText || '') + '\n[File quá nặng (>700KB) nên chỉ đồng bộ thông tin tiêu đề. Hãy dán link Google Drive/OneDrive để cả nhóm cùng tải nhé!]';
+        stripped = true;
+      }
+      await window.cloudSync.saveDoc(payload);
+      docObj.synced = true;
+      return stripped;
+    }
+
+    async function pushQuizToCloud(quizObj) {
+      const payload = { ...quizObj };
+      delete payload.synced;
+      await window.cloudSync.saveQuiz(payload);
+      quizObj.synced = true;
+    }
+
+    // Nút "Đồng bộ": đẩy mọi tài liệu & bộ đề chưa đồng bộ lên cloud
+    async function syncAllNow() {
+      if (isSyncing) return;
+      if (!isCloudReady()) {
+        showToast('Chưa kết nối cloud nên chưa đồng bộ được. Hãy tải lại trang hoặc kiểm tra mạng nhé!', 'warning');
+        return;
+      }
+      const pending = countPendingSync();
+      if (pending === 0) {
+        showToast('Mọi thứ đã được đồng bộ rồi nè! ☁️', 'success');
+        return;
+      }
+      isSyncing = true;
+      updateSyncButton();
+      let okDocs = 0, okQuizzes = 0, failed = 0, heavy = 0;
+      for (const s of SUBJECT_META) {
+        for (const d of (appData.docs[s.id] || [])) {
+          if (d.isSample || d.synced !== false) continue;
+          try { if (await pushDocToCloud(d)) heavy++; okDocs++; } catch (e) { console.error(e); failed++; }
+        }
+        for (const q of (appData.quizzes[s.id] || [])) {
+          if (q.isSample || q.synced !== false) continue;
+          try { await pushQuizToCloud(q); okQuizzes++; } catch (e) { console.error(e); failed++; }
+        }
+      }
+      isSyncing = false;
+      saveData();
+      refreshAfterSync();
+      if (failed > 0) {
+        showToast(`Đồng bộ xong ${okDocs} tài liệu, ${okQuizzes} bộ đề, còn ${failed} mục lỗi — bấm Đồng bộ để thử lại.`, 'error');
+      } else if (heavy > 0) {
+        showToast(`Đã đồng bộ ${okDocs} tài liệu, ${okQuizzes} bộ đề. ${heavy} file nặng chỉ gửi được tiêu đề — hãy dán link Drive nhé!`, 'warning');
+      } else {
+        showToast(`Đã đồng bộ ${okDocs} tài liệu và ${okQuizzes} bộ đề lên cloud! ☁️`, 'success');
+      }
+    }
+
+    // Đồng bộ một mục riêng lẻ (nút ☁️ cạnh mục chưa đồng bộ)
+    async function syncOneItem(kind, subjectId, id) {
+      if (!isCloudReady()) {
+        showToast('Chưa kết nối cloud nên chưa đồng bộ được.', 'warning');
+        return;
+      }
+      const list = kind === 'doc' ? (appData.docs[subjectId] || []) : (appData.quizzes[subjectId] || []);
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      try {
+        if (kind === 'doc') await pushDocToCloud(item); else await pushQuizToCloud(item);
+        saveData();
+        refreshAfterSync();
+        showToast('Đã đồng bộ lên cloud! ☁️', 'success');
+      } catch (e) {
+        console.error(e);
+        showToast('Không đồng bộ được: ' + (e.message || 'Lỗi kết nối'), 'error');
+      }
+    }
 
     window.onCloudHistoryUpdate = function(items) {
       if (!Array.isArray(items)) return;
@@ -730,6 +851,7 @@
     ===================================================================== */
     function render() {
       renderSidebar();
+      updateSyncButton();
       const app = document.getElementById('app');
       app.classList.remove('fade-in');
       void app.offsetWidth;
@@ -921,9 +1043,14 @@
         <div class="bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-card">
           <div class="bg-cream-100/90 border-b border-cream-200 px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 class="font-extrabold text-slate-800 text-lg border-l-4 border-mint-500 pl-3">Kho tài liệu &amp; Slide</h2>
-            <button onclick="openUploadDocModal('${s.id}')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-mint-600 hover:bg-mint-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              <span>📤</span> Tải lên tài liệu
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="syncAllNow()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-white hover:bg-blush-50 text-blush-500 border-2 border-blush-200 text-xs sm:text-sm font-bold transition">
+                <span>☁️</span> Đồng bộ
+              </button>
+              <button onclick="openUploadDocModal('${s.id}')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-mint-600 hover:bg-mint-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <span>📤</span> Tải lên tài liệu
+              </button>
+            </div>
           </div>
           <div class="p-5 sm:p-6 space-y-4">
             <!-- Filters -->
@@ -966,10 +1093,12 @@
                           ${d.author ? `<span class="text-mint-700 font-medium">👤 ${escapeHtml(d.author)}</span>` : ''}
                           <span>📅 ${d.date}</span>
                           <span>💾 ${d.size || (d.externalUrl ? 'Link chia sẻ' : '—')}</span>
+                          ${d.synced === false ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold">⏳ Chưa đồng bộ</span>' : ''}
                         </div>
                       </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                      ${d.synced === false ? `<button onclick="syncOneItem('doc', '${s.id}', '${d.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-semibold transition" title="Đồng bộ tài liệu này">☁️ Đồng bộ</button>` : ''}
                       ${d.externalUrl ? `
                         <a href="${escapeHtml(d.externalUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 text-xs font-semibold transition">Mở link ↗</a>
                       ` : `
@@ -1079,6 +1208,7 @@
         type: file ? file.type : 'link',
         externalUrl: externalUrl || null,
         isSample: false,
+        synced: false,
         dataUrl: null,
         contentText: null,
         createdAt: Date.now()
@@ -1090,18 +1220,11 @@
         saveData();
         closeModal();
         render();
-        if (window.cloudSync && window.cloudSync.enabled) {
+        if (isCloudReady()) {
           try {
-            // Giới hạn kích thước document Firestore (< ~900KB) để không bị từ chối đồng bộ
-            const payload = { ...docObj };
-            const approxSize = JSON.stringify(payload).length;
-            let strippedHeavyFile = false;
-            if (approxSize > 900000) {
-              payload.dataUrl = null;
-              payload.contentText = (payload.contentText || '') + '\n[File quá nặng (>700KB) nên chỉ đồng bộ thông tin tiêu đề. Hãy dán link Google Drive/OneDrive để cả nhóm cùng tải nhé!]';
-              strippedHeavyFile = true;
-            }
-            await window.cloudSync.saveDoc(payload);
+            const strippedHeavyFile = await pushDocToCloud(docObj);
+            saveData();
+            refreshAfterSync();
             if (strippedHeavyFile) {
               showToast('Đã đồng bộ thông tin tài liệu, nhưng file nặng >700KB không gửi thẳng lên cloud được — bạn hãy dán link Drive nhé!', 'warning');
             } else {
@@ -1109,10 +1232,10 @@
             }
           } catch (err) {
             console.error(err);
-            showToast('Không đồng bộ được lên đám mây: ' + (err.message || 'Lỗi kết nối'), 'error');
+            showToast('Chưa đồng bộ được (' + (err.message || 'Lỗi kết nối') + '). Bấm nút ☁️ Đồng bộ để thử lại nhé!', 'error');
           }
         } else {
-          showToast('Đã lưu trên máy của bạn (hiện web đang ở chế độ cục bộ, chưa kết nối cloud chung).', 'info');
+          showToast('Đã lưu trên máy bạn. Khi kết nối cloud, bấm ☁️ Đồng bộ để chia sẻ cho cả nhóm.', 'info');
         }
       };
 
@@ -1216,9 +1339,14 @@
               <h2 class="font-extrabold text-slate-800 text-lg border-l-4 border-blush-500 pl-3">${s.name}</h2>
               <p class="text-xs text-slate-500 mt-1 pl-4">Hiện có ${quizzes.length} bộ đề · ${totalQuestions} câu hỏi trắc nghiệm.</p>
             </div>
-            <button onclick="openImportQuizModal('${s.id}')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-blush-500 hover:bg-blush-400 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              <span>📥</span> Thêm đề từ file
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="syncAllNow()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-white hover:bg-blush-50 text-blush-500 border-2 border-blush-200 text-xs sm:text-sm font-bold transition">
+                <span>☁️</span> Đồng bộ
+              </button>
+              <button onclick="openImportQuizModal('${s.id}')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-blush-500 hover:bg-blush-400 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <span>📥</span> Thêm đề từ file
+              </button>
+            </div>
           </div>
           <div class="divide-y divide-cream-100">
             ${quizzes.length === 0 ? `
@@ -1232,10 +1360,11 @@
                     <div class="w-9 h-9 rounded-xl bg-mint-50 border border-mint-200 text-mint-700 flex items-center justify-center text-base shrink-0">📄</div>
                     <div class="min-w-0">
                       <div class="font-bold text-coral-600 text-sm sm:text-base truncate">${escapeHtml(qz.title)}</div>
-                      <div class="text-xs text-slate-500 mt-0.5">${qCount} câu có nội dung - ${expCount} câu có đáp án giải tham khảo</div>
+                      <div class="text-xs text-slate-500 mt-0.5">${qCount} câu có nội dung - ${expCount} câu có đáp án giải tham khảo ${qz.synced === false ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold">⏳ Chưa đồng bộ</span>' : ''}</div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    ${qz.synced === false ? `<button onclick="syncOneItem('quiz', '${s.id}', '${qz.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-bold transition" title="Đồng bộ bộ đề này">☁️ Đồng bộ</button>` : ''}
                     <button onclick="deleteQuiz('${s.id}', '${qz.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-bold transition" title="Xóa bộ đề">🗑️ Xóa</button>
                     <button onclick="startQuizSetup('${s.id}', '${qz.id}')" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-mint-100 border border-cream-200 text-slate-700 text-xs sm:text-sm font-bold transition">Vào đề thi</button>
                   </div>
@@ -1429,6 +1558,7 @@
         subjectId,
         title,
         isSample: false,
+        synced: false,
         questions: pendingImportedQuestions,
         createdAt: Date.now()
       };
@@ -1438,16 +1568,18 @@
       saveData();
       closeModal();
       render();
-      if (window.cloudSync && window.cloudSync.enabled) {
+      if (isCloudReady()) {
         try {
-          await window.cloudSync.saveQuiz(quizObj);
+          await pushQuizToCloud(quizObj);
+          saveData();
+          refreshAfterSync();
           showToast(`Đã đăng bộ đề "${title}" lên kho đề dùng chung! 🎉`, 'success');
         } catch (err) {
           console.error(err);
-          showToast('Không đồng bộ được bộ đề lên đám mây: ' + (err.message || 'Lỗi kết nối'), 'error');
+          showToast('Chưa đồng bộ được bộ đề (' + (err.message || 'Lỗi kết nối') + '). Bấm nút ☁️ Đồng bộ để thử lại nhé!', 'error');
         }
       } else {
-        showToast(`Đã thêm bộ đề "${title}" trên máy bạn (hiện web đang ở chế độ cục bộ, chưa kết nối cloud chung).`, 'info');
+        showToast(`Đã thêm bộ đề "${title}" trên máy bạn. Khi kết nối cloud, bấm ☁️ Đồng bộ để chia sẻ cho cả nhóm.`, 'info');
       }
     }
 
