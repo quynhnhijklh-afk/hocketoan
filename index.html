@@ -140,7 +140,7 @@
   <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-cream-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl bg-mint-50 text-mint-700 hover:bg-mint-100 transition" aria-label="Mở menu">
+        <button id="mobile-menu-btn" type="button" title="Ẩn/hiện mục lục" class="p-2 rounded-xl bg-mint-50 text-mint-700 hover:bg-mint-100 transition" aria-label="Ẩn/hiện mục lục">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <button onclick="navigateHome()" class="flex items-center gap-2.5 text-left group">
@@ -713,6 +713,13 @@
     function toggleSidebar(force) {
       const sb = document.getElementById('sidebar');
       const bd = document.getElementById('sidebar-backdrop');
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        // Máy tính: ẩn/hiện hẳn mục lục, phần nội dung tự giãn ra
+        const showIt = typeof force === 'boolean' ? force : sb.classList.contains('lg:hidden');
+        sb.classList.toggle('lg:hidden', !showIt);
+        try { localStorage.setItem('sidebar_hidden', showIt ? '0' : '1'); } catch (e) {}
+        return;
+      }
       const isOpen = !sb.classList.contains('-translate-x-full');
       const next = typeof force === 'boolean' ? force : !isOpen;
       if (next) {
@@ -724,7 +731,10 @@
       }
     }
 
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar());
+    try {
+      if (localStorage.getItem('sidebar_hidden') === '1') document.getElementById('sidebar').classList.add('lg:hidden');
+    } catch (e) {}
 
     /* =====================================================================
        4. ĐIỀU HƯỚNG & SIDEBAR
