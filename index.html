@@ -476,102 +476,22 @@
       const today = new Date().toISOString().slice(0, 10);
       return {
         docs: {
-          ktqt: [
-            { id: 'd1', name: 'Slide_Chuong1_TongQuan_KTQT.pdf', category: 'Slide bài giảng', date: today, size: '1.8 MB', type: 'application/pdf', isSample: true, contentText: 'Tổng quan về Kế toán quản trị: phân biệt KTQT và KTTC, vai trò trong lập kế hoạch và kiểm soát.' },
-            { id: 'd2', name: 'BaiTap_PhanTich_CVP_DiemHoaVon.docx', category: 'Bài tập', date: today, size: '420 KB', type: 'application/msword', isSample: true, contentText: 'Bài tập tính điểm hòa vốn, số dư đảm phí và đòn bẩy hoạt động.' }
-          ],
-          htttkt: [
-            { id: 'd3', name: 'Slide_Chuong2_LuuDo_DFD.pptx', category: 'Slide bài giảng', date: today, size: '2.4 MB', type: 'application/vnd.ms-powerpoint', isSample: true, contentText: 'Hướng dẫn vẽ lưu đồ chứng từ và sơ đồ dòng dữ liệu (DFD).' }
-          ],
-          ptbctc: [
-            { id: 'd4', name: 'Slide_PhanTich_TySo_TaiChinh.pdf', category: 'Slide bài giảng', date: today, size: '2.1 MB', type: 'application/pdf', isSample: true, contentText: 'Các nhóm tỷ số thanh toán, hoạt động, nợ, khả năng sinh lời.' },
-            { id: 'd5', name: 'BaiTap_DuPont_ROE.xlsx', category: 'Bài tập', date: today, size: '310 KB', type: 'application/vnd.ms-excel', isSample: true, contentText: 'Mô hình DuPont phân tích ROE.' }
-          ],
-          ktcb: [
-            { id: 'd6', name: 'Slide_TrongYeu_Va_RuiRo_KiemToan.pdf', category: 'Slide bài giảng', date: today, size: '1.5 MB', type: 'application/pdf', isSample: true, contentText: 'Mô hình rủi ro kiểm toán AR = IR x CR x DR.' }
-          ],
-          ktbctc: [
-            { id: 'd7', name: 'Slide_KiemToan_ChuTrinh_BanHang.pdf', category: 'Slide bài giảng', date: today, size: '1.9 MB', type: 'application/pdf', isSample: true, contentText: 'Thử nghiệm kiểm soát và thử nghiệm cơ bản chu trình bán hàng - thu tiền.' }
-          ],
-          ifrs: [
-            { id: 'd8', name: 'Slide_IFRS15_DoanhThu_5Buoc.pdf', category: 'Slide bài giảng', date: today, size: '2.6 MB', type: 'application/pdf', isSample: true, contentText: 'Mô hình 5 bước ghi nhận doanh thu theo IFRS 15.' }
-          ],
-          vas: [
-            { id: 'd9', name: 'GhiChu_HeThong_TaiKhoan_TT200.txt', category: 'Ghi chú', date: today, size: '12 KB', type: 'text/plain', isSample: true, contentText: 'Ghi chú nhanh các tài khoản thường gặp theo Thông tư 200/2014/TT-BTC:\n- TK 111: Tiền mặt\n- TK 112: Tiền gửi ngân hàng\n- TK 131: Phải thu của khách hàng\n- TK 152: Nguyên liệu, vật liệu\n- TK 211: Tài sản cố định hữu hình\n- TK 331: Phải trả cho người bán\n- TK 511: Doanh thu bán hàng và cung cấp dịch vụ' }
-          ],
+          ktqt: [],
+          htttkt: [],
+          ptbctc: [],
+          ktcb: [],
+          ktbctc: [],
+          ifrs: [],
+          vas: [],
         },
         quizzes: {
-          ktqt: [{
-            id: 'q_ktqt_1', title: 'Đề mẫu Kế toán quản trị - Chương CVP & Chi phí', isSample: true,
-            questions: [
-              { id: 'ktqt1', text: 'Chi phí nào sau đây thay đổi tỷ lệ thuận với mức độ hoạt động trong phạm vi phù hợp?', options: ['Biến phí (Variable cost)', 'Định phí (Fixed cost)', 'Chi phí chìm (Sunk cost)', 'Chi phí cơ hội'], answer: 0, explanation: 'Biến phí có tổng số thay đổi tỷ lệ thuận theo mức độ hoạt động, còn biến phí đơn vị không đổi trong phạm vi phù hợp.', source: 'Đề mẫu KTQT' },
-              { id: 'ktqt2', text: 'Số dư đảm phí (Contribution Margin) được tính bằng công thức nào?', options: ['Doanh thu - Giá vốn hàng bán', 'Doanh thu - Biến phí', 'Doanh thu - Định phí', 'Lợi nhuận + Biến phí'], answer: 1, explanation: 'Số dư đảm phí = Doanh thu bán hàng - Tổng biến phí. Phần này dùng để bù đắp định phí và tạo lợi nhuận.', source: 'Đề mẫu KTQT' },
-              { id: 'ktqt3', text: 'Tại điểm hòa vốn, điều nào sau đây đúng?', options: ['Tổng doanh thu = Tổng định phí', 'Số dư đảm phí = Tổng biến phí', 'Số dư đảm phí = Tổng định phí', 'Lợi nhuận > 0'], answer: 2, explanation: 'Tại điểm hòa vốn, lợi nhuận bằng 0 nên Số dư đảm phí vừa đủ bù đắp Tổng định phí.', source: 'Đề mẫu KTQT' },
-              { id: 'ktqt4', text: 'Công ty X có giá bán 100.000đ/sp, biến phí 60.000đ/sp, định phí 400.000.000đ. Sản lượng hòa vốn là:', options: ['4.000 sp', '6.667 sp', '10.000 sp', '12.000 sp'], answer: 2, explanation: 'Sản lượng hòa vốn = Định phí / (Giá bán - Biến phí đơn vị) = 400.000.000 / (100.000 - 60.000) = 10.000 sp.', source: 'Đề mẫu KTQT' },
-              { id: 'ktqt5', text: 'Chi phí đã phát sinh trong quá khứ và không thể thay đổi bởi bất kỳ quyết định nào trong tương lai gọi là:', options: ['Chi phí cơ hội', 'Chi phí chìm', 'Chi phí chênh lệch', 'Biến phí bậc thang'], answer: 1, explanation: 'Chi phí chìm (Sunk cost) không thích hợp cho việc ra quyết định ngắn hạn vì nó không thay đổi giữa các phương án.', source: 'Đề mẫu KTQT' },
-              { id: 'ktqt6', text: 'Nếu doanh thu tăng 10% và đòn bẩy hoạt động (DOL) bằng 2,5 thì lợi nhuận hoạt động (EBIT) tăng khoảng:', options: ['10%', '12,5%', '25%', '2,5%'], answer: 2, explanation: '% thay đổi EBIT = DOL × % thay đổi doanh thu = 2,5 × 10% = 25%.', source: 'Đề mẫu KTQT' }
-            ]
-          }],
-          htttkt: [{
-            id: 'q_htttkt_1', title: 'Đề mẫu Hệ thống thông tin kế toán', isSample: true,
-            questions: [
-              { id: 'ais1', text: 'Trong hệ thống thông tin kế toán, dữ liệu (Data) khác thông tin (Information) ở điểm nào?', options: ['Dữ liệu đã được xử lý để ra quyết định', 'Thông tin là dữ liệu đã được xử lý có ý nghĩa với người dùng', 'Hai khái niệm hoàn toàn giống nhau', 'Dữ liệu chỉ tồn tại trên giấy'], answer: 1, explanation: 'Dữ liệu là các sự kiện thô; thông tin là dữ liệu đã qua tổ chức, xử lý để hữu ích cho việc ra quyết định.', source: 'Đề mẫu AIS' },
-              { id: 'ais2', text: 'Nguyên tắc kiểm soát nội bộ nào yêu cầu một người không được vừa giữ tiền vừa ghi sổ kế toán tiền?', options: ['Đối chiếu độc lập', 'Phân chia trách nhiệm (Segregation of duties)', 'Phân quyền phê duyệt', 'Bảo vệ tài sản vật chất'], answer: 1, explanation: 'Phân chia trách nhiệm tách biệt 3 chức năng: phê duyệt, giữ tài sản và ghi chép sổ sách để ngăn ngừa gian lận.', source: 'Đề mẫu AIS' },
-              { id: 'ais3', text: 'Trong sơ đồ dòng dữ liệu (DFD), ký hiệu hình chữ nhật thường đại diện cho:', options: ['Tiến trình xử lý', 'Kho dữ liệu', 'Thực thể bên ngoài (External entity)', 'Dòng dữ liệu'], answer: 2, explanation: 'Hình chữ nhật/vuông biểu diễn nguồn hoặc đích của dữ liệu bên ngoài hệ thống (External entity).', source: 'Đề mẫu AIS' },
-              { id: 'ais4', text: 'Chu trình nào liên quan đến việc nhận đơn đặt hàng của khách, giao hàng và thu tiền?', options: ['Chu trình chi phí', 'Chu trình doanh thu', 'Chu trình sản xuất', 'Chu trình nhân sự'], answer: 1, explanation: 'Chu trình doanh thu (Revenue Cycle) bao gồm bán hàng, cung cấp dịch vụ và thu tiền khách hàng.', source: 'Đề mẫu AIS' },
-              { id: 'ais5', text: 'Chứng từ nào được dùng để đối chiếu trước khi thanh toán cho nhà cung cấp (đối chiếu 3 bên)?', options: ['Đơn đặt hàng, Phiếu nhập kho, Hóa đơn nhà cung cấp', 'Phiếu xuất kho, Lệnh bán hàng, Hóa đơn', 'Phiếu thu, Hóa đơn, Bảng lương', 'Báo cáo tài chính, Đơn đặt hàng, Sổ cái'], answer: 0, explanation: 'Đối chiếu 3 bên (Three-way matching) so sánh Đơn đặt hàng (PO), Phiếu nhập kho (RR) và Hóa đơn nhà cung cấp (Invoice).', source: 'Đề mẫu AIS' }
-            ]
-          }],
-          ptbctc: [{
-            id: 'q_ptbctc_1', title: 'Đề mẫu Phân tích báo cáo tài chính', isSample: true,
-            questions: [
-              { id: 'pt1', text: 'Tỷ số thanh toán hiện hành (Current Ratio) được tính bằng:', options: ['Tài sản ngắn hạn / Nợ ngắn hạn', '(Tài sản ngắn hạn - Hàng tồn kho) / Nợ ngắn hạn', 'Tiền / Nợ ngắn hạn', 'Tổng tài sản / Tổng nợ'], answer: 0, explanation: 'Current Ratio = Tài sản ngắn hạn / Nợ ngắn hạn, đo lường khả năng thanh toán nợ ngắn hạn.', source: 'Đề mẫu PTBCTC' },
-              { id: 'pt2', text: 'Trong phân tích DuPont 3 nhân tố, ROE được phân tách thành:', options: ['ROS × Vòng quay tổng tài sản × Đòn bẩy tài chính', 'ROA × ROS × Vòng quay tồn kho', 'EBIT / Doanh thu × Hệ số nợ', 'Lợi nhuận gộp / Vốn chủ sở hữu'], answer: 0, explanation: 'ROE = (LNST/Doanh thu) × (Doanh thu/Tổng TS bình quân) × (Tổng TS bình quân/VCSH bình quân).', source: 'Đề mẫu PTBCTC' },
-              { id: 'pt3', text: 'Tỷ số thanh toán nhanh (Quick Ratio) loại trừ khoản mục nào khỏi tài sản ngắn hạn?', options: ['Tiền mặt', 'Phải thu khách hàng', 'Hàng tồn kho (và chi phí trả trước)', 'Đầu tư tài chính ngắn hạn'], answer: 2, explanation: 'Hàng tồn kho có tính thanh khoản thấp hơn nên được loại trừ khi tính Quick Ratio.', source: 'Đề mẫu PTBCTC' },
-              { id: 'pt4', text: 'Công ty có EBIT 1.200.000, định phí hoạt động 475.000, lãi vay 265.000. Nếu doanh thu tăng 10% thì EBIT tăng khoảng:', options: ['10%', '12,15%', '13,96%', '16,95%'], answer: 2, explanation: 'DOL = (EBIT + Định phí) / EBIT = (1.200.000 + 475.000) / 1.200.000 = 1,3958. Khi doanh thu tăng 10%, EBIT tăng 13,96%.', source: 'Đề mẫu PTBCTC' },
-              { id: 'pt5', text: 'Hệ số khả năng thanh toán lãi vay (TIE) được tính bằng:', options: ['LNST / Lãi vay', 'EBIT / Chi phí lãi vay', 'Dòng tiền thuần / Tổng nợ', 'Doanh thu / Lãi vay'], answer: 1, explanation: 'TIE = EBIT / Chi phí lãi vay, cho biết lợi nhuận trước thuế và lãi vay gấp bao nhiêu lần lãi vay phải trả.', source: 'Đề mẫu PTBCTC' }
-            ]
-          }],
-          ktcb: [{
-            id: 'q_ktcb_1', title: 'Đề mẫu Kiểm toán căn bản', isSample: true,
-            questions: [
-              { id: 'ktcb1', text: 'Mô hình rủi ro kiểm toán được biểu diễn bằng công thức:', options: ['AR = IR + CR + DR', 'AR = IR × CR × DR', 'AR = (IR × CR) / DR', 'DR = IR × CR'], answer: 1, explanation: 'Rủi ro kiểm toán (AR) = Rủi ro tiềm tàng (IR) × Rủi ro kiểm soát (CR) × Rủi ro phát hiện (DR).', source: 'Đề mẫu KTCB' },
-              { id: 'ktcb2', text: 'Khi đánh giá rủi ro tiềm tàng (IR) và rủi ro kiểm soát (CR) tăng lên, kiểm toán viên cần điều chỉnh rủi ro phát hiện (DR) như thế nào?', options: ['Tăng DR để giảm chi phí', 'Giảm DR (mở rộng thử nghiệm cơ bản)', 'Giữ nguyên DR', 'Không cần thực hiện kiểm toán'], answer: 1, explanation: 'DR tỷ lệ nghịch với IR×CR. Để giữ AR ở mức thấp chấp nhận được, KTV phải giảm DR bằng cách tăng cỡ mẫu và thủ tục kiểm toán.', source: 'Đề mẫu KTCB' },
-              { id: 'ktcb3', text: 'Bằng chứng kiểm toán nào có độ tin cậy cao nhất?', options: ['Phỏng vấn ban giám đốc', 'Chứng từ nội bộ do công ty tự lập', 'Thư xác nhận trực tiếp từ bên thứ ba độc lập gửi về cho KTV', 'Bản photo hóa đơn do khách hàng cung cấp'], answer: 2, explanation: 'Bằng chứng thu thập trực tiếp từ bên thứ ba độc lập có tính khách quan và độ tin cậy cao hơn chứng từ nội bộ.', source: 'Đề mẫu KTCB' },
-              { id: 'ktcb4', text: 'Cơ sở dẫn liệu "Hiện hữu" (Existence) liên quan đến câu hỏi nào?', options: ['Tài sản, nợ phải trả có thực sự tồn tại tại ngày lập BCTC không?', 'Mọi nghiệp vụ đã được ghi nhận đầy đủ chưa?', 'Tài sản có được định giá đúng không?', 'Khoản mục có trình bày đúng chỉ tiêu không?'], answer: 0, explanation: 'Hiện hữu (Existence) đảm bảo tài sản và nợ phải trả được ghi nhận trên BCTC là thực sự tồn tại.', source: 'Đề mẫu KTCB' },
-              { id: 'ktcb5', text: 'Ý kiến kiểm toán nào được đưa ra khi BCTC phản ánh trung thực và hợp lý trên các khía cạnh trọng yếu?', options: ['Ý kiến ngoại trừ', 'Ý kiến trái ngược', 'Ý kiến chấp nhận toàn phần', 'Từ chối đưa ra ý kiến'], answer: 2, explanation: 'Ý kiến chấp nhận toàn phần (Unmodified/Unqualified opinion) áp dụng khi không có sai sót trọng yếu.', source: 'Đề mẫu KTCB' }
-            ]
-          }],
-          ktbctc: [{
-            id: 'q_ktbctc_1', title: 'Đề mẫu Kiểm toán báo cáo tài chính', isSample: true,
-            questions: [
-              { id: 'ktb1', text: 'Thủ tục nào hiệu quả nhất để kiểm tra cơ sở dẫn liệu "Hiện hữu" của khoản Phải thu khách hàng?', options: ['Kiểm tra tuổi nợ', 'Gửi thư xác nhận số dư phải thu khách hàng', 'Phỏng vấn kế toán trưởng', 'Tính lại doanh thu'], answer: 1, explanation: 'Thư xác nhận trực tiếp từ khách hàng là bằng chứng mạnh nhất xác nhận khoản phải thu có thực sự tồn tại.', source: 'Đề mẫu KTBCTC' },
-              { id: 'ktb2', text: 'Khi kiểm toán hàng tồn kho, mục đích chính của việc tham gia chứng kiến kiểm kê là kiểm tra cơ sở dẫn liệu:', options: ['Hiện hữu và tình trạng hàng tồn kho', 'Đánh giá giá trị thuần có thể thực hiện', 'Quyền sở hữu pháp lý tuyệt đối', 'Phân loại chi phí'], answer: 0, explanation: 'Chứng kiến kiểm kê giúp xác nhận số lượng thực tế tồn tại và phát hiện hàng hư hỏng, lỗi thời.', source: 'Đề mẫu KTBCTC' },
-              { id: 'ktb3', text: 'Gối đầu (Lapping) là thủ đoạn gian lận thường xảy ra ở khoản mục nào?', options: ['Tài sản cố định', 'Tiền và phải thu khách hàng', 'Nguồn vốn chủ sở hữu', 'Chi phí trả trước'], answer: 1, explanation: 'Lapping là việc chiếm dụng tiền thu nợ của khách hàng trước và lấy tiền thu của khách hàng sau để bù đắp.', source: 'Đề mẫu KTBCTC' },
-              { id: 'ktb4', text: 'Để phát hiện nợ phải trả chưa được ghi sổ (tính đầy đủ), KTV thường thực hiện thủ tục:', options: ['Kiểm tra các khoản chi tiền sau ngày kết thúc niên độ', 'Gửi thư xác nhận tiền gửi ngân hàng', 'Kiểm kê quỹ tiền mặt', 'Tính lại khấu hao TSCĐ'], answer: 0, explanation: 'Kiểm tra các khoản thanh toán sau ngày khóa sổ giúp phát hiện các hóa đơn/nghĩa vụ thuộc kỳ trước nhưng chưa ghi nhận.', source: 'Đề mẫu KTBCTC' },
-              { id: 'ktb5', text: 'Kiểm tra tính đúng kỳ (Cut-off) của doanh thu bán hàng thường tập trung vào thời điểm:', options: ['Đầu quý 2', 'Giữa năm tài chính', 'Trước và sau ngày kết thúc kỳ kế toán', 'Khi thành lập doanh nghiệp'], answer: 2, explanation: 'Thử nghiệm cut-off kiểm tra các giao dịch gần ngày khóa sổ để đảm bảo doanh thu ghi nhận đúng kỳ phát sinh.', source: 'Đề mẫu KTBCTC' }
-            ]
-          }],
-          ifrs: [{
-            id: 'q_ifrs_1', title: 'Đề mẫu Kế toán tài chính theo IFRS', isSample: true,
-            questions: [
-              { id: 'ifrs1', text: 'Theo IFRS 15, mô hình ghi nhận doanh thu từ hợp đồng với khách hàng gồm mấy bước?', options: ['3 bước', '4 bước', '5 bước', '6 bước'], answer: 2, explanation: 'IFRS 15 quy định mô hình 5 bước: (1) Xác định hợp đồng, (2) Xác định nghĩa vụ thực hiện, (3) Xác định giá giao dịch, (4) Phân bổ giá, (5) Ghi nhận doanh thu.', source: 'Đề mẫu IFRS' },
-              { id: 'ifrs2', text: 'Theo IAS 2 (Hàng tồn kho), phương pháp tính giá xuất kho nào KHÔNG được phép sử dụng?', options: ['FIFO', 'Bình quân gia quyền', 'Thực tế đích danh', 'LIFO (Nhập sau - Xuất trước)'], answer: 3, explanation: 'IAS 2 nghiêm cấm phương pháp LIFO.', source: 'Đề mẫu IFRS' },
-              { id: 'ifrs3', text: 'Theo IFRS 16, bên đi thuê (Lessee) đối với hầu hết các hợp đồng thuê sẽ ghi nhận:', options: ['Chỉ ghi nhận chi phí thuê hoạt động', 'Tài sản quyền sử dụng (ROU Asset) và Nợ phải trả thuê tài sản', 'Không ghi nhận gì trên Bảng cân đối kế toán', 'Thu nhập khác'], answer: 1, explanation: 'IFRS 16 yêu cầu bên đi thuê ghi nhận tài sản quyền sử dụng và nghĩa vụ nợ thuê (trừ hợp đồng ngắn hạn/giá trị thấp).', source: 'Đề mẫu IFRS' },
-              { id: 'ifrs4', text: 'Theo IAS 16, sau khi ghi nhận ban đầu, doanh nghiệp có thể chọn mô hình đo lường TSCĐ hữu hình nào?', options: ['Chỉ mô hình giá gốc', 'Mô hình giá gốc hoặc mô hình đánh giá lại (Revaluation model)', 'Mô hình giá thanh lý', 'Mô hình giá trị thuần có thể thực hiện'], answer: 1, explanation: 'IAS 16 cho phép chọn Cost model hoặc Revaluation model cho từng nhóm tài sản.', source: 'Đề mẫu IFRS' },
-              { id: 'ifrs5', text: 'Theo IAS 36, một tài sản bị suy giảm giá trị (Impairment) khi nào?', options: ['Giá trị ghi sổ < Giá trị có thể thu hồi', 'Giá trị ghi sổ > Giá trị có thể thu hồi', 'Giá trị hợp lý > Nguyên giá', 'Khấu hao lũy kế bằng 0'], answer: 1, explanation: 'Tổn thất suy giảm giá trị xảy ra khi Carrying Amount > Recoverable Amount.', source: 'Đề mẫu IFRS' }
-            ]
-          }],
-          vas: [{
-            id: 'q_vas_1', title: 'Đề mẫu Kế toán tài chính Việt Nam (TT 200)', isSample: true,
-            questions: [
-              { id: 'vas1', text: 'Theo Thông tư 200/2014/TT-BTC, tài khoản nào phản ánh "Phải thu của khách hàng"?', options: ['TK 111', 'TK 131', 'TK 331', 'TK 141'], answer: 1, explanation: 'TK 131 dùng để phản ánh các khoản nợ phải thu và tình hình thanh toán nợ phải thu của khách hàng.', source: 'Đề mẫu VAS' },
-              { id: 'vas2', text: 'Chiết khấu thương mại khi bán hàng được hạch toán vào bên Nợ tài khoản nào theo Thông tư 200?', options: ['TK 521 (TK 5211)', 'TK 635', 'TK 641', 'TK 811'], answer: 0, explanation: 'TK 5211 là Chiết khấu thương mại (các khoản giảm trừ doanh thu).', source: 'Đề mẫu VAS' },
-              { id: 'vas3', text: 'Bút toán trích khấu hao TSCĐ dùng cho bộ phận bán hàng là:', options: ['Nợ TK 642 / Có TK 214', 'Nợ TK 641 / Có TK 214', 'Nợ TK 627 / Có TK 214', 'Nợ TK 214 / Có TK 641'], answer: 1, explanation: 'Chi phí khấu hao TSCĐ phục vụ bộ phận bán hàng ghi Nợ TK 641 (Chi phí bán hàng) / Có TK 214.', source: 'Đề mẫu VAS' },
-              { id: 'vas4', text: 'Số dư bên Có của TK 331 (Phải trả cho người bán) thể hiện:', options: ['Số tiền ứng trước cho người bán', 'Số tiền doanh nghiệp còn phải trả cho người bán', 'Doanh thu chưa thực hiện', 'Tài sản ngắn hạn'], answer: 1, explanation: 'TK 331 là tài khoản lưỡng tính; số dư Có thể hiện nghĩa vụ phải trả cho người bán.', source: 'Đề mẫu VAS' },
-              { id: 'vas5', text: 'Để xác định kết quả hoạt động kinh doanh cuối kỳ, kế toán kết chuyển doanh thu và chi phí vào tài khoản:', options: ['TK 421', 'TK 911', 'TK 511', 'TK 632'], answer: 1, explanation: 'TK 911 (Xác định kết quả kinh doanh) dùng để tập hợp doanh thu, thu nhập và chi phí để xác định lãi/lỗ kỳ kế toán.', source: 'Đề mẫu VAS' }
-            ]
-          }]
+          ktqt: [],
+          htttkt: [],
+          ptbctc: [],
+          ktcb: [],
+          ktbctc: [],
+          ifrs: [],
+          vas: [],
         },
         history: [],
         hiddenSampleIds: []
