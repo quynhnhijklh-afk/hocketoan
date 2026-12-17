@@ -205,12 +205,12 @@
     // hãy dán các giá trị firebaseConfig của bạn vào giữa cặp { ... } bên dưới.
     // =====================================================================
     const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyAcYgFmFyeaTm9evVAc4YHPdZymldmismE",
+      authDomain: "web-hc-1b235.firebaseapp.com",
+      projectId: "web-hc-1b235",
+      storageBucket: "web-hc-1b235.firebasestorage.app",
+      messagingSenderId: "48925463960",
+      appId: "1:48925463960:web:fd28571133e952271787ed"
     };
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'studybunny-kt-default';
@@ -226,6 +226,10 @@
         MANUAL_FIREBASE_CONFIG.projectId.trim()
       ) {
         firebaseConfig = MANUAL_FIREBASE_CONFIG;
+      } else {
+        // Cấu hình dán qua giao diện web (lưu trong trình duyệt)
+        const saved = JSON.parse(localStorage.getItem('studybunny_firebase_config') || 'null');
+        if (saved && saved.apiKey && saved.projectId) firebaseConfig = saved;
       }
     } catch (e) {
       firebaseConfig = null;
@@ -1632,6 +1636,15 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
             <div><b>3.</b> Vào <b>Project settings</b> (bánh răng) → thêm Web App (<code>&lt;/&gt;</code>) → copy các thông số dán vào <code>MANUAL_FIREBASE_CONFIG</code> trong file <code>index.html</code>.</div>
             <div><b>4.</b> Đưa file <code>index.html</code> lên <b>Netlify Drop / GitHub Pages / Vercel</b> (dùng link <code>https://</code>) là sẽ hiện chữ xanh <b>Đồng bộ chung • Online</b> nha! 🐰</div>
           </div>
+          <div class="p-4 rounded-2xl bg-blush-50/60 border border-blush-200 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <div class="font-extrabold text-blush-500 text-sm">🔥 Dán mã Firebase tại đây (không cần sửa code)</div>
+            <div>Dán nguyên đoạn <code>const firebaseConfig = { ... }</code> copy từ Firebase Console vào ô dưới rồi bấm Lưu.</div>
+            <textarea id="firebase-config-input" rows="6" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  authDomain: "...",&#10;  projectId: "...",&#10;  storageBucket: "...",&#10;  messagingSenderId: "...",&#10;  appId: "..."&#10;};' class="w-full px-3 py-2 rounded-xl bg-white border border-blush-200 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-blush-200"></textarea>
+            <div class="flex gap-2">
+              <button type="button" onclick="saveFirebaseConfigFromInput()" class="flex-1 py-2 rounded-xl bg-blush-500 hover:bg-blush-400 text-white font-bold transition">💾 Lưu &amp; kết nối</button>
+              <button type="button" onclick="clearFirebaseConfig()" class="px-3 py-2 rounded-xl bg-white hover:bg-cream-100 border border-cream-200 text-slate-600 font-bold transition">Xóa mã</button>
+            </div>
+          </div>
           <div class="space-y-2.5 pt-1">
             <button onclick="closeModal(); syncAllToCloud();" class="w-full py-2.5 px-4 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-sm font-bold transition">🔄 Thử kết nối lại</button>
             <div class="grid grid-cols-2 gap-2">
@@ -1644,6 +1657,29 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
           </div>
         </div>
       `);
+    }
+
+    function saveFirebaseConfigFromInput() {
+      const raw = (document.getElementById('firebase-config-input').value || '').trim();
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+      const cfg = {};
+      keys.forEach(k => {
+        const m = raw.match(new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']'));
+        if (m) cfg[k] = m[1].trim();
+      });
+      if (!cfg.apiKey || !cfg.projectId) {
+        showToast('Chưa đọc được apiKey / projectId. Hãy dán đúng đoạn firebaseConfig nhé!', 'warning');
+        return;
+      }
+      localStorage.setItem('studybunny_firebase_config', JSON.stringify(cfg));
+      showToast('Đã lưu mã Firebase! Đang tải lại trang... 🔥', 'success');
+      setTimeout(() => location.reload(), 900);
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem('studybunny_firebase_config');
+      showToast('Đã xóa mã Firebase. Đang tải lại trang...', 'info');
+      setTimeout(() => location.reload(), 700);
     }
 
     function copyRulesSnippet() {
