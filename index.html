@@ -1579,6 +1579,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
         let syncedQuizzes = 0;
         let syncedDocs = 0;
         let errors = 0;
+        let lastErr = '';
 
         showToast('Đang đồng bộ lên kho dùng chung... ⏳', 'info');
 
@@ -1590,6 +1591,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
               syncedQuizzes++;
             } catch (err) {
               console.error('Lỗi đồng bộ đề:', qz.title, err);
+              lastErr = (err.code || '') + ' ' + (err.message || '');
               errors++;
             }
           }
@@ -1603,6 +1605,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
                 syncedDocs++;
               } catch (err) {
                 console.error('Lỗi đồng bộ tài liệu:', d.name, err);
+                lastErr = (err.code || '') + ' ' + (err.message || '');
                 errors++;
               }
             }
@@ -1610,7 +1613,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
         }
 
         if (errors > 0) {
-          showToast(`Đã đồng bộ ${syncedQuizzes} đề${onlySubjectId ? '' : `, ${syncedDocs} tài liệu`} (${errors} mục lỗi).`, 'warning');
+          showToast(`Đã đồng bộ ${syncedQuizzes} đề${onlySubjectId ? '' : `, ${syncedDocs} tài liệu`} (${errors} mục lỗi). Lỗi: ${lastErr}`, 'warning');
         } else if (syncedQuizzes === 0 && syncedDocs === 0) {
           showToast('Chưa có đề hoặc tài liệu mới nào để đồng bộ.', 'info');
         } else {
