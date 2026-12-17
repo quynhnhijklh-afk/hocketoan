@@ -1092,14 +1092,27 @@
         render();
         if (window.cloudSync && window.cloudSync.enabled) {
           try {
-            await window.cloudSync.saveDoc(docObj);
-            showToast('Đã đồng bộ tài liệu lên đám mây cho mọi người cùng xem! ☁️', 'success');
+            // Giới hạn kích thước document Firestore (< ~900KB) để không bị từ chối đồng bộ
+            const payload = { ...docObj };
+            const approxSize = JSON.stringify(payload).length;
+            let strippedHeavyFile = false;
+            if (approxSize > 900000) {
+              payload.dataUrl = null;
+              payload.contentText = (payload.contentText || '') + '\n[File quá nặng (>700KB) nên chỉ đồng bộ thông tin tiêu đề. Hãy dán link Google Drive/OneDrive để cả nhóm cùng tải nhé!]';
+              strippedHeavyFile = true;
+            }
+            await window.cloudSync.saveDoc(payload);
+            if (strippedHeavyFile) {
+              showToast('Đã đồng bộ thông tin tài liệu, nhưng file nặng >700KB không gửi thẳng lên cloud được — bạn hãy dán link Drive nhé!', 'warning');
+            } else {
+              showToast('Đã đồng bộ tài liệu lên đám mây cho mọi người cùng xem! ☁️', 'success');
+            }
           } catch (err) {
             console.error(err);
-            showToast('Đã lưu cục bộ (không đồng bộ được lên đám mây).', 'warning');
+            showToast('Không đồng bộ được lên đám mây: ' + (err.message || 'Lỗi kết nối'), 'error');
           }
         } else {
-          showToast('Đã lưu tài liệu thành công! 🌸', 'success');
+          showToast('Đã lưu trên máy của bạn (hiện web đang ở chế độ cục bộ, chưa kết nối cloud chung).', 'info');
         }
       };
 
@@ -1431,10 +1444,10 @@
           showToast(`Đã đăng bộ đề "${title}" lên kho đề dùng chung! 🎉`, 'success');
         } catch (err) {
           console.error(err);
-          showToast('Đã lưu bộ đề cục bộ.', 'warning');
+          showToast('Không đồng bộ được bộ đề lên đám mây: ' + (err.message || 'Lỗi kết nối'), 'error');
         }
       } else {
-        showToast(`Đã thêm bộ đề "${title}" thành công! 🎉`, 'success');
+        showToast(`Đã thêm bộ đề "${title}" trên máy bạn (hiện web đang ở chế độ cục bộ, chưa kết nối cloud chung).`, 'info');
       }
     }
 
@@ -1489,419 +1502,27 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
           <p class="text-sm text-slate-600 mb-5">Bạn có chắc muốn xóa bộ đề này không?</p>
           <div class="flex justify-end gap-2">
             <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-cream-100 text-slate-700 text-sm font-semibold">Hủy</button>
-            <button onclick="appData.quizzes['${subjectId}'] = appData.quizzes['${subjectId}'].filter(q => q.id !== '${quizId}'); saveData(); closeModal(); showToast('Đã xóa bộ đề.', 'info'); render();" class="px-4 py-2 rounded-xl bg-blush-500 text-white text-sm font-bold">Xóa</button>
+            <button onclick="confirmDeleteQuiz('${subjectId}', '${quizId}')" class="px-4 py-2 rounded-xl bg-blush-500 text-white text-sm font-bold">Xóa</button>
           </div>
         </div>
       `);
     }
 
-    /* =====================================================================
-       6. LUỒNG LÀM BÀI TRẮC NGHIỆM (6 BƯỚC: A -> B -> C -> D -> E -> F)
-    ===================================================================== */
-
-    // Bước A: Thiết lập bài thi
-    function startQuizSetup(subjectId, quizId) {
-      const qz = (appData.quizzes[subjectId] || []).find(q => q.id === quizId);
-      if (!qz || !qz.questions.length) {
-        showToast('Bộ đề này chưa có câu hỏi nào!', 'warning');
-        return;
-      }
-      state.subjectId = subjectId;
-      state.setupQuiz = {
-        title: qz.title,
-        questions: qz.questions.map(q => ({ ...q, source: q.source || qz.title })),
-        isRandom: false
-      };
-      state.view = 'quiz_setup';
-      render();
-    }
-
-    function startRandomQuizSetup(subjectId) {
-      const s = getSubject(subjectId);
-      const quizzes = appData.quizzes[subjectId] || [];
-      const allQ = quizzes.flatMap(qz => qz.questions.map(q => ({ ...q, source: q.source || qz.title })));
-      if (!allQ.length) {
-        showToast('Học phần này chưa có câu hỏi nào!', 'warning');
-        return;
-      }
-      state.subjectId = subjectId;
-      state.setupQuiz = {
-        title: `Đề tổng hợp ${s.name}`,
-        questions: allQ,
-        isRandom: true
-      };
-      state.view = 'quiz_setup';
-      render();
-    }
-
-    function renderQuizSetup() {
-      const s = getSubject(state.subjectId);
-      const maxQ = state.setupQuiz.questions.length;
-      const defaultQ = Math.min(25, maxQ);
-
-      return `
-        <div class="space-y-5">
-          <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 flex-wrap">
-            <button onclick="navigateHome()" class="hover:text-mint-700 font-medium">Trang chủ</button>
-            <span>›</span>
-            <button onclick="openSubject('${s.id}', 'quizzes')" class="hover:text-mint-700 font-medium">${s.name}</button>
-            <span>›</span>
-            <span class="font-bold text-slate-800">Thiết lập bài thi</span>
-          </nav>
-
-          <div class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-card">
-            <h1 class="text-2xl font-extrabold text-slate-800 pb-3 border-b-2 border-coral-500 inline-block mb-6">Thiết lập bài thi</h1>
-
-            <div class="space-y-5 max-w-3xl">
-              <!-- Tên bài thi -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-center">
-                <label class="text-sm font-bold text-slate-700">Tên bài thi</label>
-                <div class="sm:col-span-3">
-                  <input id="setup-title" type="text" value="${escapeHtml(state.setupQuiz.title)}" class="w-full px-4 py-2.5 rounded-xl border border-cream-200 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
-                </div>
-              </div>
-
-              <!-- Chế độ làm bài -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-start">
-                <label class="text-sm font-bold text-slate-700 pt-1">Chế độ làm bài</label>
-                <div class="sm:col-span-3 space-y-2">
-                  <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
-                    <input type="radio" name="setup-mode" value="exam" checked class="accent-mint-700 w-4 h-4" />
-                    <span>Thi mô phỏng có giới hạn thời gian</span>
-                  </label>
-                  <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
-                    <input type="radio" name="setup-mode" value="practice" class="accent-mint-700 w-4 h-4" />
-                    <span>Ôn tập không giới hạn thời gian, xem đáp án khi cần</span>
-                  </label>
-                </div>
-              </div>
-
-              <!-- Thời gian làm bài -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-start">
-                <label class="text-sm font-bold text-slate-700 pt-2">Thời gian làm bài</label>
-                <div class="sm:col-span-3 space-y-2.5">
-                  <div class="flex items-center gap-2">
-                    <input id="setup-minutes" type="number" min="1" max="300" value="60" class="w-28 px-3.5 py-2 rounded-xl border border-cream-200 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
-                    <span class="text-sm text-slate-600">phút</span>
-                  </div>
-                  <div class="flex flex-wrap gap-2">
-                    ${[30, 45, 60, 90].map(m => `
-                      <button type="button" onclick="document.getElementById('setup-minutes').value = ${m}" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-mint-100 border border-cream-200 text-xs font-semibold text-slate-700 transition">${m} phút</button>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Số câu hỏi -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-center">
-                <label class="text-sm font-bold text-slate-700">Số câu hỏi</label>
-                <div class="sm:col-span-3 flex items-center gap-2">
-                  <input id="setup-count" type="number" min="1" max="${maxQ}" value="${defaultQ}" class="w-28 px-3.5 py-2 rounded-xl border border-cream-200 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
-                  <span class="text-sm text-slate-600">/ ${maxQ} câu có nội dung</span>
-                </div>
-              </div>
-
-              <!-- Thang điểm -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-center">
-                <label class="text-sm font-bold text-slate-700">Thang điểm</label>
-                <div class="sm:col-span-3">
-                  <select id="setup-scale" class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-cream-200 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200">
-                    <option value="10">10 điểm</option>
-                    <option value="100">100 điểm</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Hiển thị câu hỏi -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-center">
-                <label class="text-sm font-bold text-slate-700">Hiển thị câu hỏi</label>
-                <div class="sm:col-span-3">
-                  <select id="setup-layout" class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-cream-200 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200">
-                    <option value="one">Một câu mỗi trang</option>
-                    <option value="all">Tất cả câu hỏi trên một trang</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Tùy chọn -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-4 items-start">
-                <label class="text-sm font-bold text-slate-700 pt-1">Tùy chọn</label>
-                <div class="sm:col-span-3 space-y-2">
-                  <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
-                    <input id="setup-shuffle-q" type="checkbox" checked class="accent-mint-700 w-4 h-4 rounded" />
-                    <span>Xáo trộn thứ tự câu hỏi</span>
-                  </label>
-                  <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700">
-                    <input id="setup-shuffle-opt" type="checkbox" class="accent-mint-700 w-4 h-4 rounded" />
-                    <span>Xáo trộn phương án trả lời</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex items-center justify-between gap-3 pt-8 mt-8 border-t border-cream-200">
-              <button onclick="openSubject('${s.id}', 'quizzes')" class="px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-sm font-bold transition">Quay lại</button>
-              <button onclick="openConfirmStartModal()" class="px-6 py-2.5 rounded-xl bg-mint-700 hover:bg-mint-600 text-white text-sm font-bold shadow-sm transition">Bắt đầu làm bài</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // Bước B: Hộp thoại xác nhận bắt đầu
-    function openConfirmStartModal() {
-      const title = document.getElementById('setup-title').value.trim() || state.setupQuiz.title;
-      const mode = document.querySelector('input[name="setup-mode"]:checked').value;
-      const minutes = Math.max(1, parseInt(document.getElementById('setup-minutes').value, 10) || 60);
-      const maxQ = state.setupQuiz.questions.length;
-      const count = Math.min(maxQ, Math.max(1, parseInt(document.getElementById('setup-count').value, 10) || maxQ));
-      const scale = parseInt(document.getElementById('setup-scale').value, 10) || 10;
-      const layout = document.getElementById('setup-layout').value;
-      const shuffleQ = document.getElementById('setup-shuffle-q').checked;
-      const shuffleOpt = document.getElementById('setup-shuffle-opt').checked;
-
-      window._pendingConfig = { title, mode, minutes, count, scale, layout, shuffleQ, shuffleOpt };
-
-      const msg = mode === 'exam'
-        ? `Bạn có ${minutes} phút để hoàn thành ${count} câu hỏi. Đồng hồ sẽ bắt đầu ngay khi xác nhận.`
-        : `Bạn chọn chế độ Ôn tập không giới hạn thời gian với ${count} câu hỏi. Bạn có thể xem đáp án khi cần.`;
-
-      openModal(`
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in border border-cream-200">
-          <h3 class="text-xl font-extrabold text-slate-800 mb-3">Bắt đầu làm bài?</h3>
-          <p class="text-sm text-slate-600 leading-relaxed mb-6">${msg}</p>
-          <div class="flex items-center justify-between gap-3">
-            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-sm font-bold">Hủy</button>
-            <button onclick="beginQuizSession()" class="px-6 py-2.5 rounded-xl bg-mint-700 hover:bg-mint-600 text-white text-sm font-bold shadow-sm">Xác nhận</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function beginQuizSession() {
-      const cfg = window._pendingConfig;
+    async function confirmDeleteQuiz(subjectId, quizId) {
+      appData.quizzes[subjectId] = (appData.quizzes[subjectId] || []).filter(q => q.id !== quizId);
+      saveData();
       closeModal();
-
-      let pool = state.setupQuiz.questions.map(q => ({ ...q, options: q.options.slice() }));
-      if (cfg.shuffleQ) pool = shuffleArray(pool);
-      pool = pool.slice(0, cfg.count);
-
-      if (cfg.shuffleOpt) {
-        pool = pool.map(q => {
-          const correctText = q.options[q.answer];
-          const shuffled = shuffleArray(q.options);
-          return { ...q, options: shuffled, answer: shuffled.indexOf(correctText) };
-        });
-      }
-
-      const now = Date.now();
-      state.session = {
-        subjectId: state.subjectId,
-        title: cfg.title,
-        mode: cfg.mode,
-        minutes: cfg.minutes,
-        scale: cfg.scale,
-        layout: cfg.layout,
-        questions: pool,
-        answers: {}, // index -> optionIndex
-        flags: {},   // index -> boolean
-        revealed: {}, // index -> boolean (for practice mode)
-        currentIndex: 0,
-        startedAt: now,
-        endedAt: null,
-        remainingSec: cfg.minutes * 60
-      };
-
-      stopTimer();
-      if (cfg.mode === 'exam') {
-        state.timerInterval = setInterval(() => {
-          if (!state.session) return stopTimer();
-          state.session.remainingSec--;
-          const el = document.getElementById('quiz-timer');
-          if (el) el.textContent = formatDuration(state.session.remainingSec);
-          if (state.session.remainingSec <= 0) {
-            stopTimer();
-            showToast('Hết giờ làm bài! Hệ thống tự động nộp bài.', 'warning');
-            finalizeSubmit();
-          }
-        }, 1000);
-      }
-
-      state.view = 'quiz_active';
       render();
-    }
-
-    // Bước C: Giao diện đang làm bài thi
-    function renderQuizActive() {
-      const ses = state.session;
-      const total = ses.questions.length;
-      const answeredCount = Object.keys(ses.answers).length;
-      const flaggedCount = Object.values(ses.flags).filter(Boolean).length;
-
-      const paletteHtml = ses.questions.map((_, i) => {
-        const isAns = ses.answers[i] !== undefined;
-        const isFlag = !!ses.flags[i];
-        const isCur = ses.layout === 'one' && ses.currentIndex === i;
-        let cls = 'bg-white border-cream-200 text-slate-600';
-        if (isAns) cls = 'bg-mint-600 border-mint-600 text-white';
-        if (isCur) cls += ' ring-2 ring-blush-400 ring-offset-1';
-        return `
-          <button onclick="jumpToQuestion(${i})" class="relative w-9 h-9 rounded-xl border text-xs font-bold transition hover:scale-105 ${cls}">
-            ${i + 1}
-            ${isFlag ? '<span class="absolute -top-1 -right-1 text-[10px]">🚩</span>' : ''}
-          </button>
-        `;
-      }).join('');
-
-      const indices = ses.layout === 'one' ? [ses.currentIndex] : ses.questions.map((_, i) => i);
-
-      return `
-        <div class="space-y-4">
-          <!-- Top Bar -->
-          <div class="bg-white rounded-3xl border border-cream-200 p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-800 text-sm sm:text-base truncate">${escapeHtml(ses.title)}</div>
-              <div class="text-xs text-slate-500 mt-0.5">Đã trả lời ${answeredCount}/${total} câu · 🚩 ${flaggedCount} câu đặt cờ</div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              ${ses.mode === 'exam' ? `
-                <div class="px-3.5 py-2 rounded-xl bg-blush-50 border border-blush-200 text-blush-500 font-extrabold text-sm flex items-center gap-1.5">
-                  <span>⏱️</span> <span id="quiz-timer">${formatDuration(ses.remainingSec)}</span>
-                </div>
-              ` : `
-                <div class="px-3 py-1.5 rounded-xl bg-mint-50 border border-mint-200 text-mint-700 font-bold text-xs">Chế độ Ôn tập</div>
-              `}
-              <button onclick="goToSummary()" class="px-4 py-2 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-                Nộp bài / Xem tóm tắt
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 xl:grid-cols-4 gap-5">
-            <!-- Questions Area -->
-            <div class="xl:col-span-3 space-y-4">
-              ${indices.map(i => renderQuestionCard(i)).join('')}
-
-              ${ses.layout === 'one' ? `
-                <div class="flex items-center justify-between gap-3 pt-2">
-                  <button onclick="jumpToQuestion(${Math.max(0, ses.currentIndex - 1)})" ${ses.currentIndex === 0 ? 'disabled class="px-5 py-2.5 rounded-xl bg-cream-100 text-slate-400 text-sm font-bold cursor-not-allowed"' : 'class="px-5 py-2.5 rounded-xl bg-white hover:bg-cream-100 border border-cream-200 text-slate-700 text-sm font-bold shadow-sm"'}>
-                    ← Câu trước
-                  </button>
-                  ${ses.currentIndex < total - 1 ? `
-                    <button onclick="jumpToQuestion(${ses.currentIndex + 1})" class="px-6 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-sm font-bold shadow-sm">
-                      Câu tiếp theo →
-                    </button>
-                  ` : `
-                    <button onclick="goToSummary()" class="px-6 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-sm font-bold shadow-sm">
-                      Xem tóm tắt bài làm →
-                    </button>
-                  `}
-                </div>
-              ` : ''}
-            </div>
-
-            <!-- Navigation Palette -->
-            <div class="xl:col-span-1">
-              <div class="bg-white rounded-3xl border border-cream-200 p-4 shadow-card sticky top-20">
-                <div class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
-                  <span>Bảng câu hỏi</span>
-                  <span class="text-xs text-slate-400">${answeredCount}/${total}</span>
-                </div>
-                <div class="flex flex-wrap gap-2">${paletteHtml}</div>
-                <div class="mt-4 pt-3 border-t border-cream-100 text-[11px] text-slate-500 space-y-1">
-                  <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-mint-600 inline-block"></span> Đã trả lời</div>
-                  <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-white border border-cream-200 inline-block"></span> Chưa trả lời</div>
-                  <div class="flex items-center gap-2"><span>🚩</span> Đã đặt cờ xem lại</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderQuestionCard(i) {
-      const ses = state.session;
-      const q = ses.questions[i];
-      const chosen = ses.answers[i];
-      const isFlag = !!ses.flags[i];
-      const isRevealed = !!ses.revealed[i];
-      const letters = ['a', 'b', 'c', 'd', 'e'];
-
-      return `
-        <div id="q-card-${i}" class="bg-white rounded-3xl border border-cream-200 p-5 sm:p-6 shadow-card">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-cream-100">
-            <div class="flex items-center gap-2">
-              <span class="font-extrabold text-slate-800 text-base">Câu hỏi ${i + 1}</span>
-              <span class="text-xs text-slate-400">${escapeHtml(q.source || '')}</span>
-            </div>
-            <button onclick="toggleFlag(${i})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isFlag ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-cream-50 border-cream-200 text-slate-500 hover:text-amber-600'}">
-              <span>${isFlag ? '🚩' : '🏳️'}</span>
-              <span>${isFlag ? 'Đã đặt cờ' : 'Đặt cờ'}</span>
-            </button>
-          </div>
-
-          <div class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed whitespace-pre-line mb-5">${escapeHtml(q.text)}</div>
-
-          <div class="space-y-2.5">
-            ${q.options.map((opt, idx) => {
-              const selected = chosen === idx;
-              let optCls = 'bg-cream-50/70 border-cream-200 hover:bg-mint-50 hover:border-mint-200 text-slate-700';
-              if (selected) optCls = 'bg-mint-50 border-mint-500 text-mint-800 font-semibold ring-1 ring-mint-400';
-              if (ses.mode === 'practice' && isRevealed) {
-                if (idx === q.answer) optCls = 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold';
-                else if (selected && idx !== q.answer) optCls = 'bg-rose-50 border-rose-300 text-rose-700 font-semibold';
-              }
-              return `
-                <button type="button" onclick="selectAnswer(${i}, ${idx})" class="w-full text-left flex items-start gap-3 px-4 py-3 rounded-2xl border text-sm transition ${optCls}">
-                  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${selected ? 'border-mint-600 bg-mint-600' : 'border-slate-300 bg-white'}">
-                    ${selected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
-                  </span>
-                  <span><b>${letters[idx] || (idx+1)}.</b> ${escapeHtml(opt)}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-
-          ${ses.mode === 'practice' ? `
-            <div class="mt-4 pt-3 border-t border-cream-100">
-              ${!isRevealed ? `
-                <button onclick="state.session.revealed[${i}] = true; render();" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">💡 Xem đáp án &amp; giải thích</button>
-              ` : `
-                <div class="p-4 rounded-2xl bg-[#FFFBEB] border border-amber-200 text-sm text-amber-950">
-                  <div class="font-bold mb-1">Đáp án tham khảo: ${(letters[q.answer] || '').toUpperCase()}. ${escapeHtml(q.options[q.answer] || '')}</div>
-                  <div class="text-xs leading-relaxed text-amber-900">${escapeHtml(q.explanation || 'Chưa có lời giải thích chi tiết.')}</div>
-                </div>
-              `}
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function selectAnswer(qIdx, optIdx) {
-      if (!state.session) return;
-      state.session.answers[qIdx] = optIdx;
-      render();
-    }
-
-    function toggleFlag(qIdx) {
-      if (!state.session) return;
-      state.session.flags[qIdx] = !state.session.flags[qIdx];
-      render();
-    }
-
-    function jumpToQuestion(qIdx) {
-      if (!state.session) return;
-      state.session.currentIndex = qIdx;
-      state.view = 'quiz_active';
-      render();
-      if (state.session.layout === 'all') {
-        setTimeout(() => {
-          const el = document.getElementById(`q-card-${qIdx}`);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 60);
+      if (window.cloudSync && window.cloudSync.enabled) {
+        try {
+          await window.cloudSync.removeQuiz(quizId);
+          showToast('Đã xóa bộ đề khỏi kho đề chung.', 'info');
+        } catch (err) {
+          console.error(err);
+          showToast('Đã xóa trên máy nhưng chưa xóa được trên cloud: ' + (err.message || 'Lỗi'), 'warning');
+        }
+      } else {
+        showToast('Đã xóa bộ đề.', 'info');
       }
     }
 
