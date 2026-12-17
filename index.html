@@ -1215,7 +1215,7 @@
                       </div>
                     </div>
                     <div class="flex items-center gap-2 self-end sm:self-center">
-                      ${!qz.isSample ? `<button onclick="deleteQuiz('${s.id}', '${qz.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-semibold">Xóa</button>` : ''}
+                      <button onclick="deleteQuiz('${s.id}', '${qz.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-semibold transition" title="Xóa bộ đề">🗑️ Xóa</button>
                       <button onclick="startQuizSetup('${s.id}', '${qz.id}')" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-xs sm:text-sm font-bold transition">Vào đề thi</button>
                     </div>
                   </div>
@@ -1343,19 +1343,20 @@
     function previewImportFile(input) {
       const file = input.files[0];
       if (!file) return;
-      document.getElementById('import-file-name').textContent = file.name;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          pendingImportedQuestions = parseQuizText(reader.result, file.name);
-          const withAns = pendingImportedQuestions.filter(q => q.answer >= 0).length;
-          document.getElementById('import-preview-count').textContent =
-            `Đã nhận diện: ${pendingImportedQuestions.length} câu hỏi (${withAns} câu có đáp án)`;
-        } catch (err) {
-          pendingImportedQuestions = [];
-          document.getElementById('import-preview-count').textContent = 'Không đọc được định dạng file. Hãy kiểm tra theo file mẫu nhé!';
-        }
-      };
+    window.onCloudQuizzesUpdate = function(items) {
+      cloudQuizzes = items || [];
+      const hidden = appData.hiddenSampleQuizzes || [];
+      SUBJECT_META.forEach(s => {
+        const samples = (defaultSeedData.quizzes[s.id] || []).filter(q => !hidden.includes(q.id));
+        const remotes = cloudQuizzes
+          .filter(q => q.subjectId === s.id)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        appData.quizzes[s.id] = [...samples, ...remotes];
+      });
+      if (state.view === 'home' || state.view === 'subject') {
+        render();
+      }
+    };
       reader.readAsText(file);
     }
 
@@ -1898,10 +1899,15 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
     }
 
     async function confirmDeleteQuiz(subjectId, quizId) {
+      const target = (appData.quizzes[subjectId] || []).find(q => q.id === quizId);
+      if (target && target.isSample) {
+        if (!Array.isArray(appData.hiddenSampleQuizzes)) appData.hiddenSampleQuizzes = [];
+        if (!appData.hiddenSampleQuizzes.includes(quizId)) appData.hiddenSampleQuizzes.push(quizId);
+      }
       appData.quizzes[subjectId] = (appData.quizzes[subjectId] || []).filter(q => q.id !== quizId);
       saveData();
       closeModal();
-      if (window.cloudSync && window.cloudSync.enabled) {
+      if (window.cloudSync && window.cloudSync.enabled && !(target && target.isSample)) {
         try {
           await window.cloudSync.removeQuiz(quizId);
         } catch (err) {
