@@ -784,12 +784,16 @@
     /* =====================================================================
        5. RENDER CHÍNH
     ===================================================================== */
-    function render() {
+    function render(opts) {
+      const soft = !!(opts && opts.soft);
+      const keepY = window.scrollY;
       renderSidebar();
       const app = document.getElementById('app');
-      app.classList.remove('fade-in');
-      void app.offsetWidth;
-      app.classList.add('fade-in');
+      if (!soft) {
+        app.classList.remove('fade-in');
+        void app.offsetWidth;
+        app.classList.add('fade-in');
+      }
 
       switch (state.view) {
         case 'home': app.innerHTML = renderHome(); break;
@@ -800,7 +804,8 @@
         case 'quiz_review': app.innerHTML = renderQuizReview(); break;
         default: app.innerHTML = renderHome();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (soft) window.scrollTo({ top: keepY, behavior: 'instant' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /* --- TRANG CHỦ --- */
@@ -2137,20 +2142,21 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
 
     function selectAnswer(qIdx, optIdx) {
       if (!state.session) return;
+      if (state.session.answers[qIdx] === optIdx) return; // tránh vẽ lại 2 lần do label + radio
       state.session.answers[qIdx] = optIdx;
-      render();
+      render({ soft: true });
     }
 
     function toggleFlag(qIdx) {
       if (!state.session) return;
       state.session.flags[qIdx] = !state.session.flags[qIdx];
-      render();
+      render({ soft: true });
     }
 
     function toggleRevealAnswer(qIdx) {
       if (!state.session) return;
       state.session.revealed[qIdx] = !state.session.revealed[qIdx];
-      render();
+      render({ soft: true });
     }
 
     function jumpToQuestion(idx) {
