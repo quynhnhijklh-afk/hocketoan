@@ -117,6 +117,25 @@
   <!-- Modal Overlay -->
   <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"></div>
 
+  <!-- Google Login Gate -->
+  <div id="login-gate" class="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-cream-50/95 backdrop-blur-sm">
+    <div class="bunny-card max-w-sm w-full p-7 text-center shadow-soft">
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-blush-200 via-cream-100 to-mint-100 border-2 border-white flex items-center justify-center text-5xl shadow-soft bunny-float">🐰</div>
+      <h1 class="mt-4 text-xl font-extrabold text-slate-800">StudyBunny KT</h1>
+      <p class="mt-1 text-sm text-slate-500 leading-relaxed">Đăng nhập bằng Google để lưu lịch sử làm bài của riêng bạn, mở ở máy nào cũng thấy nhé! 🌸</p>
+      <div id="login-loading" class="mt-6 text-sm font-bold text-blush-400 flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Đang kiểm tra đăng nhập...
+      </div>
+      <div id="login-actions" class="mt-6 hidden">
+        <button id="google-login-btn" type="button" onclick="window.signInWithGoogle()" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-2xl bg-white hover:bg-cream-50 border-2 border-cream-200 hover:border-blush-200 text-slate-700 font-bold text-sm shadow-card transition">
+          <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Đăng nhập bằng Google</span>
+        </button>
+      </div>
+      <div id="login-error" class="mt-4 text-xs font-semibold text-coral-600 leading-relaxed hidden"></div>
+    </div>
+  </div>
+
   <!-- Top Header -->
   <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-cream-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -138,6 +157,11 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
+        <div id="user-chip" class="hidden items-center gap-2 pl-1 pr-2 py-1 rounded-full bg-white border border-cream-200 shadow-sm">
+          <img id="user-avatar" alt="" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full bg-cream-100 object-cover" />
+          <span id="user-name" class="hidden sm:inline max-w-[110px] truncate text-xs font-bold text-slate-700"></span>
+          <button type="button" onclick="window.signOutGoogle()" class="text-[11px] font-bold text-blush-500 hover:underline" title="Đăng xuất">Đăng xuất</button>
+        </div>
         <button type="button" id="sync-status-badge" onclick="window.cloudSyncStatus === 'online' ? syncAllToCloud() : openOfflineSyncModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-slate-600 text-xs font-bold border border-cream-200 transition cursor-pointer hover:opacity-90" title="Bấm để xem trạng thái hoặc hướng dẫn bật đồng bộ Online">
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span>Đang kết nối...</span>
@@ -195,9 +219,9 @@
   <!-- Firebase Cloud Sync Module -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      initializeFirestore, doc, setDoc, deleteDoc, onSnapshot, collection
+      initializeFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =====================================================================
@@ -243,10 +267,10 @@
       const code = (err && err.code) ? String(err.code) : '';
       const msg = (err && err.message) ? String(err.message) : '';
       if (code.includes('configuration-not-found') || code.includes('operation-not-allowed')) {
-        return 'Bạn chưa bật đăng nhập Ẩn danh (Anonymous) trong Authentication → Sign-in method.';
+        return 'Bạn chưa bật đăng nhập Google trong Authentication → Sign-in method.';
       }
       if (code.includes('permission-denied')) {
-        return 'Kho dữ liệu đang chặn quyền đọc/ghi. Hãy mở mục Rules và dán đoạn Rules mẫu (cho phép request.auth != null).';
+        return 'Kho dữ liệu đang chặn quyền đọc/ghi. Hãy mở mục Rules và dán lại đoạn Rules mới (xem hướng dẫn kèm theo).';
       }
       if (code.includes('api-key-not-valid') || code.includes('invalid-api-key')) {
         return 'Mã apiKey dán vào chưa đúng. Hãy kiểm tra lại mục MANUAL_FIREBASE_CONFIG trong file index.html.';
@@ -285,6 +309,7 @@
 
     async function initCloudSync() {
       updateSyncBadge('connecting', 'Đang kết nối...');
+      showGate({ loading: true });
       window.cloudSyncError = '';
       if (!firebaseConfig) {
         if (window.location.protocol === 'file:') {
@@ -293,115 +318,168 @@
           window.cloudSyncError = 'File index.html chưa có mã kết nối kho dữ liệu chung. Hãy dán thông số vào mục MANUAL_FIREBASE_CONFIG trong file code để hiện chữ xanh Online nhé!';
         }
         updateSyncBadge('offline', 'Chế độ cục bộ');
+        showGate({ error: window.cloudSyncError });
         return false;
       }
       try {
-        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        // Ép dùng long-polling để tránh bị treo khi mạng/trình duyệt chặn WebChannel
-        const db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
-        const withTimeout = (p, ms = 15000) => Promise.race([
-          p,
-          new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian chờ (15s). Kiểm tra Rules đã Publish chưa, hoặc tắt AdBlock/VPN rồi thử lại.')), ms))
-        ]);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          try {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } catch (tokenErr) {
-            console.warn('Đăng nhập token thất bại, chuyển sang ẩn danh:', tokenErr);
-            await signInAnonymously(auth);
-          }
-        } else {
-          await signInAnonymously(auth);
+        if (!fbApp) {
+          fbApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+          fbAuth = getAuth(fbApp);
+          // Ép dùng long-polling để tránh bị treo khi mạng/trình duyệt chặn WebChannel
+          fbDb = initializeFirestore(fbApp, { experimentalForceLongPolling: true, useFetchStreams: false });
+          onAuthStateChanged(fbAuth, handleAuthChange);
         }
-
-        if (!auth.currentUser) {
-          window.cloudSyncError = 'Chưa xác thực được phiên đồng bộ.';
-          updateSyncBadge('offline', 'Chưa xác thực');
-          return false;
-        }
-
-        window.cloudSync = {
-          enabled: true,
-          async saveDoc(docObj) {
-            if (!auth.currentUser) return;
-            await withTimeout(setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_docs', docObj.id), docObj));
-          },
-          async removeDoc(docId) {
-            if (!auth.currentUser) return;
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_docs', docId));
-          },
-          async saveQuiz(quizObj) {
-            if (!auth.currentUser) return;
-            await withTimeout(setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_quizzes', quizObj.id), quizObj));
-          },
-          async removeQuiz(quizId) {
-            if (!auth.currentUser) return;
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_quizzes', quizId));
-          },
-          async saveHistory(histObj) {
-            if (!auth.currentUser) return;
-            await withTimeout(setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_history', histObj.id), histObj));
-          }
-        };
-
-        const docsRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_docs');
-        onSnapshot(
-          docsRef,
-          (snapshot) => {
-            if (typeof window.onCloudDocsUpdate === 'function') {
-              const items = [];
-              snapshot.forEach(d => items.push({ ...d.data(), id: d.id }));
-              window.onCloudDocsUpdate(items);
-            }
-          },
-          (err) => {
-            console.error('Lỗi đồng bộ tài liệu:', err);
-            window.cloudSyncError = formatSyncError(err);
-            updateSyncBadge('offline', 'Lỗi đồng bộ');
-          }
-        );
-
-        const quizzesRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_quizzes');
-        onSnapshot(
-          quizzesRef,
-          (snapshot) => {
-            if (typeof window.onCloudQuizzesUpdate === 'function') {
-              const items = [];
-              snapshot.forEach(d => items.push({ ...d.data(), id: d.id }));
-              window.onCloudQuizzesUpdate(items);
-            }
-          },
-          (err) => {
-            console.error('Lỗi đồng bộ đề thi:', err);
-            window.cloudSyncError = formatSyncError(err);
-            updateSyncBadge('offline', 'Lỗi đồng bộ');
-          }
-        );
-
-        const historyRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_history');
-        onSnapshot(
-          historyRef,
-          (snapshot) => {
-            if (typeof window.onCloudHistoryUpdate === 'function') {
-              const items = [];
-              snapshot.forEach(d => items.push({ ...d.data(), id: d.id }));
-              window.onCloudHistoryUpdate(items);
-            }
-          },
-          (err) => console.error('Lỗi đồng bộ lịch sử:', err)
-        );
-
-        updateSyncBadge('online', 'Đồng bộ chung • Online');
         return true;
       } catch (err) {
         console.error('Không thể khởi tạo đồng bộ đám mây:', err);
         window.cloudSyncError = formatSyncError(err);
         updateSyncBadge('offline', 'Chế độ cục bộ');
+        showGate({ error: window.cloudSyncError });
         return false;
       }
     }
+
+    /* ---------- Đăng nhập Google ---------- */
+    let fbApp = null, fbAuth = null, fbDb = null;
+    let unsubscribers = [];
+    const withTimeout = (p, ms = 15000) => Promise.race([
+      p,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian chờ (15s). Kiểm tra Rules đã Publish chưa, hoặc tắt AdBlock/VPN rồi thử lại.')), ms))
+    ]);
+
+    function showGate({ loading = false, error = '' } = {}) {
+      const gate = document.getElementById('login-gate');
+      if (!gate) return;
+      gate.classList.remove('hidden');
+      gate.classList.add('flex');
+      document.getElementById('login-loading').classList.toggle('hidden', !loading);
+      document.getElementById('login-actions').classList.toggle('hidden', loading);
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = error || '';
+      errEl.classList.toggle('hidden', !error);
+    }
+    function hideGate() {
+      const gate = document.getElementById('login-gate');
+      if (!gate) return;
+      gate.classList.add('hidden');
+      gate.classList.remove('flex');
+    }
+    function updateUserChip(user) {
+      const chip = document.getElementById('user-chip');
+      if (!chip) return;
+      if (!user) { chip.classList.add('hidden'); chip.classList.remove('flex'); return; }
+      document.getElementById('user-avatar').src = user.photoURL || '';
+      document.getElementById('user-name').textContent = user.displayName || user.email || '';
+      chip.classList.remove('hidden'); chip.classList.add('flex');
+    }
+    function stopListeners() {
+      unsubscribers.forEach(fn => { try { fn(); } catch (e) {} });
+      unsubscribers = [];
+    }
+
+    function startSync(user) {
+      const pub = (name) => collection(fbDb, 'artifacts', appId, 'public', 'data', name);
+      const histCol = () => collection(fbDb, 'artifacts', appId, 'users', user.uid, 'history');
+
+      window.cloudSync = {
+        enabled: true,
+        uid: user.uid,
+        async saveDoc(docObj) {
+          await withTimeout(setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_docs', docObj.id), docObj));
+        },
+        async removeDoc(docId) {
+          await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_docs', docId));
+        },
+        async saveQuiz(quizObj) {
+          await withTimeout(setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_quizzes', quizObj.id), quizObj));
+        },
+        async removeQuiz(quizId) {
+          await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_quizzes', quizId));
+        },
+        // Lịch sử làm bài: lưu RIÊNG theo từng tài khoản Google
+        async saveHistory(histObj) {
+          await withTimeout(setDoc(doc(histCol(), histObj.id), histObj));
+        },
+        async clearHistory() {
+          const snap = await getDocs(histCol());
+          await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+        }
+      };
+
+      const listen = (ref, handler, label, isHistory) => {
+        unsubscribers.push(onSnapshot(
+          ref,
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach(d => items.push({ ...d.data(), id: d.id }));
+            handler(items);
+          },
+          (err) => {
+            console.error('Lỗi đồng bộ ' + label + ':', err);
+            if (!isHistory) {
+              window.cloudSyncError = formatSyncError(err);
+              updateSyncBadge('offline', 'Lỗi đồng bộ');
+            }
+          }
+        ));
+      };
+
+      listen(pub('shared_docs'), items => { if (typeof window.onCloudDocsUpdate === 'function') window.onCloudDocsUpdate(items); }, 'tài liệu');
+      listen(pub('shared_quizzes'), items => { if (typeof window.onCloudQuizzesUpdate === 'function') window.onCloudQuizzesUpdate(items); }, 'đề thi');
+      listen(histCol(), items => { if (typeof window.onCloudHistoryUpdate === 'function') window.onCloudHistoryUpdate(items); }, 'lịch sử', true);
+
+      updateSyncBadge('online', 'Đồng bộ chung • Online');
+    }
+
+    async function handleAuthChange(user) {
+      stopListeners();
+      // Bỏ phiên ẩn danh cũ (nếu có) để bắt buộc đăng nhập Google
+      if (user && user.isAnonymous) {
+        try { await signOut(fbAuth); } catch (e) {}
+        return;
+      }
+      if (!user) {
+        window.cloudSync = null;
+        if (typeof window.onCloudHistoryUpdate === 'function') window.onCloudHistoryUpdate([]);
+        updateUserChip(null);
+        updateSyncBadge('offline', 'Chưa đăng nhập');
+        showGate();
+        return;
+      }
+      updateUserChip(user);
+      hideGate();
+      startSync(user);
+    }
+
+    window.signInWithGoogle = async () => {
+      if (!fbAuth) { await window.retryCloudSync(); }
+      if (!fbAuth) return;
+      const btn = document.getElementById('google-login-btn');
+      if (btn) btn.disabled = true;
+      showGate({ loading: true });
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(fbAuth, provider);
+      } catch (err) {
+        const code = (err && err.code) || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try { await signInWithRedirect(fbAuth, provider); return; } catch (e2) { err = e2; }
+        }
+        let msg = formatSyncError(err);
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') msg = 'Bạn đã đóng cửa sổ đăng nhập. Bấm lại để đăng nhập nhé!';
+        else if (code === 'auth/operation-not-allowed') msg = 'Chưa bật phương thức đăng nhập Google trong Firebase → Authentication → Sign-in method.';
+        else if (code === 'auth/unauthorized-domain') msg = 'Tên miền web chưa được thêm vào Firebase → Authentication → Settings → Authorized domains.';
+        showGate({ error: msg });
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    window.signOutGoogle = async () => {
+      if (!fbAuth) return;
+      try { await signOut(fbAuth); } catch (e) { console.error(e); }
+    };
 
     window.retryCloudSync = () => {
       window.cloudSyncReadyPromise = initCloudSync();
@@ -2173,7 +2251,10 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
       appData.history.unshift(histObj);
       if (appData.history.length > 50) appData.history = appData.history.slice(0, 50);
       if (window.cloudSync && window.cloudSync.enabled) {
-        window.cloudSync.saveHistory(histObj).catch(err => console.error(err));
+        window.cloudSync.saveHistory(histObj).catch(err => {
+          console.error(err);
+          if (typeof showToast === 'function') showToast('Chưa lưu được lịch sử lên đám mây, hãy kiểm tra Rules nhé!', 'error');
+        });
       }
 
       state.reviewFilter = 'all';
@@ -2314,6 +2395,15 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
     /* =====================================================================
        9. LỊCH SỬ LÀM BÀI
     ===================================================================== */
+    async function clearAllHistory() {
+      if (!confirm('Xóa toàn bộ lịch sử làm bài của tài khoản này?')) return;
+      appData.history = [];
+      try {
+        if (window.cloudSync && window.cloudSync.enabled) await window.cloudSync.clearHistory();
+      } catch (e) { console.error(e); }
+      openHistoryModal();
+    }
+
     function openHistoryModal() {
       const list = appData.history || [];
       openModal(`
@@ -2337,7 +2427,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
             `).join('')}
           </div>
           <div class="flex justify-between items-center pt-4 mt-4 border-t border-cream-200">
-            ${list.length ? `<button onclick="appData.history = []; openHistoryModal();" class="text-xs text-blush-500 hover:underline font-semibold">Xóa lịch sử</button>` : '<span></span>'}
+            ${list.length ? `<button onclick="clearAllHistory()" class="text-xs text-blush-500 hover:underline font-semibold">Xóa lịch sử</button>` : '<span></span>'}
             <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-mint-600 text-white text-sm font-bold">Đóng</button>
           </div>
         </div>
