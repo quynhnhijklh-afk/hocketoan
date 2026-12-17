@@ -3,7 +3,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
     tailwind.config = {
       theme: {
         extend: {
@@ -1252,13 +1257,14 @@
               <input id="import-quiz-title" type="text" required placeholder="VD: Đề giữa kỳ K49 - Chương 1-3" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
             </div>
             <label class="block border-2 border-dashed border-blush-200 bg-blush-50/40 hover:bg-blush-50 rounded-2xl p-5 text-center cursor-pointer transition">
-              <input id="import-quiz-file" type="file" accept=".json,.csv,.txt" class="hidden" onchange="previewImportFile(this)" />
+              <input id="import-quiz-file" type="file" accept=".json,.csv,.txt,.docx,.pdf" class="hidden" onchange="previewImportFile(this)" />
               <div class="text-3xl mb-1">📄</div>
-              <div id="import-file-name" class="text-sm font-bold text-blush-500">Chọn file .JSON, .CSV hoặc .TXT</div>
-              <div id="import-preview-count" class="text-xs text-slate-500 mt-1">Hệ thống sẽ tự động đếm số câu hỏi và đáp án</div>
+              <div id="import-file-name" class="text-sm font-bold text-blush-500">Chọn file .DOCX (Word), .PDF, .JSON, .CSV hoặc .TXT</div>
+              <div id="import-preview-count" class="text-xs text-slate-500 mt-1">Hệ thống sẽ tự động đọc và đếm số câu hỏi, đáp án</div>
             </label>
             <div class="p-3.5 rounded-2xl bg-cream-100 border border-cream-200 text-xs text-slate-600 space-y-2">
               <div class="font-bold text-slate-700">📌 Định dạng hỗ trợ nhanh:</div>
+              <div><b>Word (.docx) / PDF / TXT:</b> Mỗi câu ghi dạng <code>Câu 1: ...</code>, xuống dòng <code>A. ...</code> <code>B. ...</code> <code>C. ...</code> <code>D. ...</code>, <code>Đáp án: A</code>, <code>Giải thích: ...</code> (tùy chọn).</div>
               <div><b>JSON:</b> Mảng gồm <code>{ "text": "...", "options": ["A","B","C","D"], "answer": 0, "explanation": "..." }</code></div>
               <div><b>CSV:</b> <code>Câu hỏi,Đáp án A,Đáp án B,Đáp án C,Đáp án D,Đáp án đúng (A/B/C/D),Giải thích</code></div>
               <div class="flex gap-2 pt-1">
@@ -1340,45 +1346,98 @@
       return out;
     }
 
-    function previewImportFile(input) {
+    async function previewImportFile(input) {
       const file = input.files[0];
       if (!file) return;
-    window.onCloudQuizzesUpdate = function(items) {
-      cloudQuizzes = items || [];
-      const hidden = appData.hiddenSampleQuizzes || [];
-      SUBJECT_META.forEach(s => {
-        const samples = (defaultSeedData.quizzes[s.id] || []).filter(q => !hidden.includes(q.id));
-        const remotes = cloudQuizzes
-          .filter(q => q.subjectId === s.id)
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        appData.quizzes[s.id] = [...samples, ...remotes];
-      });
-      if (state.view === 'home' || state.view === 'subject') {
-        render();
+      const nameEl = document.getElementById('import-file-name');
+      const countEl = document.getElementById('import-preview-count');
+      const titleInput = document.getElementById('import-quiz-title');
+      if (nameEl) nameEl.textContent = file.name;
+      if (titleInput && !titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.[^/.]+$/, '');
       }
-    };
-      reader.readAsText(file);
+      if (countEl) {
+        countEl.textContent = '⏳ Đang đọc file và phân tích câu hỏi...';
+        countEl.className = 'text-xs text-amber-600 font-semibold mt-1';
+      }
+
+      try {
+        const ext = file.name.split('.').pop().toLowerCase();
+        let text = '';
+        if (ext === 'docx') {
+          if (!window.mammoth) throw new Error('Chưa tải được thư viện đọc Word (.docx).');
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await window.mammoth.extractRawText({ arrayBuffer });
+          text = result.value || '';
+        } else if (ext === 'pdf') {
+          if (!window.pdfjsLib) throw new Error('Chưa tải được thư viện đọc PDF.');
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const pages = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const pageText = content.items.map(item => item.str + (item.hasEOL ? '\n' : ' ')).join('');
+            pages.push(pageText);
+          }
+          text = pages.join('\n\n');
+        } else {
+          text = await file.text();
+        }
+
+        const parseName = (ext === 'docx' || ext === 'pdf') ? file.name.replace(/\.[^/.]+$/, '.txt') : file.name;
+        pendingImportedQuestions = parseQuizText(text, parseName);
+        if (countEl) {
+          if (pendingImportedQuestions.length > 0) {
+            countEl.textContent = `✅ Tìm thấy ${pendingImportedQuestions.length} câu hỏi hợp lệ!`;
+            countEl.className = 'text-xs text-mint-700 font-bold mt-1';
+          } else {
+            countEl.textContent = '⚠️ Không nhận diện được câu hỏi. Hãy kiểm tra định dạng Câu 1 / A. B. C. D. / Đáp án: A';
+            countEl.className = 'text-xs text-rose-500 font-semibold mt-1';
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        pendingImportedQuestions = [];
+        if (countEl) {
+          countEl.textContent = '❌ Không đọc được file này. Thử lưu lại thành .docx / .pdf có chữ (không phải ảnh scan).';
+          countEl.className = 'text-xs text-rose-500 font-semibold mt-1';
+        }
+      }
     }
 
-    function handleImportQuiz(e, subjectId) {
+    async function handleImportQuiz(e, subjectId) {
       e.preventDefault();
       const title = document.getElementById('import-quiz-title').value.trim();
       if (!pendingImportedQuestions.length) {
         showToast('Chưa có câu hỏi hợp lệ trong file. Hãy kiểm tra định dạng!', 'warning');
         return;
       }
-      if (!appData.quizzes[subjectId]) appData.quizzes[subjectId] = [];
-      appData.quizzes[subjectId].push({
-        id: 'qz_' + Date.now(),
+      const quizObj = {
+        id: 'qz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subjectId,
         title,
         isSample: false,
-        questions: pendingImportedQuestions
-      });
+        questions: pendingImportedQuestions,
+        createdAt: Date.now()
+      };
+      if (!appData.quizzes[subjectId]) appData.quizzes[subjectId] = [];
+      appData.quizzes[subjectId].push(quizObj);
       pendingImportedQuestions = [];
       saveData();
       closeModal();
-      showToast(`Đã thêm bộ đề "${title}" thành công! 🎉`, 'success');
       render();
+      if (window.cloudSync && window.cloudSync.enabled) {
+        try {
+          await window.cloudSync.saveQuiz(quizObj);
+          showToast(`Đã đăng bộ đề "${title}" lên kho đề dùng chung! 🎉`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Đã lưu bộ đề cục bộ.', 'warning');
+        }
+      } else {
+        showToast(`Đã thêm bộ đề "${title}" thành công! 🎉`, 'success');
+      }
     }
 
     function downloadSampleQuiz(type) {
@@ -1790,33 +1849,33 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
           <div class="space-y-2.5">
             ${q.options.map((opt, idx) => {
               const selected = chosen === idx;
-              let optCls = selected
-                ? 'bg-mint-50 border-mint-500 text-mint-700 font-semibold'
-                : 'bg-cream-50/40 border-cream-200 hover:bg-cream-100 text-slate-700';
-              if (isRevealed) {
-                if (idx === q.answer) optCls = 'bg-emerald-50 border-emerald-400 text-emerald-800 font-semibold';
-                else if (selected && idx !== q.answer) optCls = 'bg-rose-50 border-rose-300 text-rose-700';
+              let optCls = 'bg-cream-50/70 border-cream-200 hover:bg-mint-50 hover:border-mint-200 text-slate-700';
+              if (selected) optCls = 'bg-mint-50 border-mint-500 text-mint-800 font-semibold ring-1 ring-mint-400';
+              if (ses.mode === 'practice' && isRevealed) {
+                if (idx === q.answer) optCls = 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold';
+                else if (selected && idx !== q.answer) optCls = 'bg-rose-50 border-rose-300 text-rose-700 font-semibold';
               }
               return `
-                <label onclick="selectAnswer(${i}, ${idx})" class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${optCls}">
-                  <input type="radio" name="q_${i}" ${selected ? 'checked' : ''} class="mt-0.5 accent-mint-600" />
-                  <span class="text-sm leading-relaxed"><b>${letters[idx] || (idx+1)}.</b> ${escapeHtml(opt)}</span>
-                </label>
+                <button type="button" onclick="selectAnswer(${i}, ${idx})" class="w-full text-left flex items-start gap-3 px-4 py-3 rounded-2xl border text-sm transition ${optCls}">
+                  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${selected ? 'border-mint-600 bg-mint-600' : 'border-slate-300 bg-white'}">
+                    ${selected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+                  </span>
+                  <span><b>${letters[idx] || (idx+1)}.</b> ${escapeHtml(opt)}</span>
+                </button>
               `;
             }).join('')}
           </div>
 
           ${ses.mode === 'practice' ? `
             <div class="mt-4 pt-3 border-t border-cream-100">
-              <button onclick="state.session.revealed[${i}] = !state.session.revealed[${i}]; render();" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">
-                💡 ${isRevealed ? 'Ẩn đáp án & giải thích' : 'Xem đáp án & giải thích'}
-              </button>
-              ${isRevealed ? `
-                <div class="mt-3 p-4 rounded-2xl bg-[#FFFBEB] border border-amber-200 text-sm text-amber-950">
-                  <div class="font-bold mb-1">Đáp án tham khảo: ${letters[q.answer]?.toUpperCase()}. ${escapeHtml(q.options[q.answer] || '')}</div>
+              ${!isRevealed ? `
+                <button onclick="state.session.revealed[${i}] = true; render();" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">💡 Xem đáp án &amp; giải thích</button>
+              ` : `
+                <div class="p-4 rounded-2xl bg-[#FFFBEB] border border-amber-200 text-sm text-amber-950">
+                  <div class="font-bold mb-1">Đáp án tham khảo: ${(letters[q.answer] || '').toUpperCase()}. ${escapeHtml(q.options[q.answer] || '')}</div>
                   <div class="text-xs leading-relaxed text-amber-900">${escapeHtml(q.explanation || 'Chưa có lời giải thích chi tiết.')}</div>
                 </div>
-              ` : ''}
+              `}
             </div>
           ` : ''}
         </div>
@@ -1824,24 +1883,25 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
     }
 
     function selectAnswer(qIdx, optIdx) {
+      if (!state.session) return;
       state.session.answers[qIdx] = optIdx;
       render();
     }
 
     function toggleFlag(qIdx) {
+      if (!state.session) return;
       state.session.flags[qIdx] = !state.session.flags[qIdx];
       render();
     }
 
     function jumpToQuestion(qIdx) {
+      if (!state.session) return;
       state.session.currentIndex = qIdx;
-      if (state.view === 'quiz_summary') {
-        state.view = 'quiz_active';
-      }
+      state.view = 'quiz_active';
       render();
       if (state.session.layout === 'all') {
         setTimeout(() => {
-          const el = document.getElementById('q-card-' + qIdx);
+          const el = document.getElementById(`q-card-${qIdx}`);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 60);
       }
@@ -1849,72 +1909,6 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
 
     function goToSummary() {
       state.view = 'quiz_summary';
-      render();
-    }
-
-    async function handleImportQuiz(e, subjectId) {
-      e.preventDefault();
-      const title = document.getElementById('import-quiz-title').value.trim();
-      if (!pendingImportedQuestions.length) {
-        showToast('Chưa có câu hỏi hợp lệ trong file. Hãy kiểm tra định dạng!', 'warning');
-        return;
-      }
-      const quizObj = {
-        id: 'qz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        subjectId,
-        title,
-        isSample: false,
-        questions: pendingImportedQuestions,
-        createdAt: Date.now()
-      };
-      if (!appData.quizzes[subjectId]) appData.quizzes[subjectId] = [];
-      appData.quizzes[subjectId].push(quizObj);
-      pendingImportedQuestions = [];
-      saveData();
-      closeModal();
-      render();
-      if (window.cloudSync && window.cloudSync.enabled) {
-        try {
-          await window.cloudSync.saveQuiz(quizObj);
-          showToast(`Đã đăng bộ đề "${title}" lên kho đề dùng chung! 🎉`, 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('Đã lưu bộ đề cục bộ.', 'warning');
-        }
-      } else {
-        showToast(`Đã thêm bộ đề "${title}" thành công! 🎉`, 'success');
-      }
-    }
-    function deleteQuiz(subjectId, quizId) {
-      openModal(`
-        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 fade-in border border-cream-200">
-          <h3 class="text-lg font-extrabold text-slate-800 mb-2">Xóa bộ đề?</h3>
-          <p class="text-sm text-slate-600 mb-5">Bạn có chắc muốn xóa bộ đề này không?</p>
-          <div class="flex justify-end gap-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-cream-100 text-slate-700 text-sm font-semibold">Hủy</button>
-            <button onclick="confirmDeleteQuiz('${subjectId}', '${quizId}')" class="px-4 py-2 rounded-xl bg-blush-500 text-white text-sm font-bold">Xóa</button>
-          </div>
-        </div>
-      `);
-    }
-
-    async function confirmDeleteQuiz(subjectId, quizId) {
-      const target = (appData.quizzes[subjectId] || []).find(q => q.id === quizId);
-      if (target && target.isSample) {
-        if (!Array.isArray(appData.hiddenSampleQuizzes)) appData.hiddenSampleQuizzes = [];
-        if (!appData.hiddenSampleQuizzes.includes(quizId)) appData.hiddenSampleQuizzes.push(quizId);
-      }
-      appData.quizzes[subjectId] = (appData.quizzes[subjectId] || []).filter(q => q.id !== quizId);
-      saveData();
-      closeModal();
-      if (window.cloudSync && window.cloudSync.enabled && !(target && target.isSample)) {
-        try {
-          await window.cloudSync.removeQuiz(quizId);
-        } catch (err) {
-          console.error(err);
-        }
-      }
-      showToast('Đã xóa bộ đề.', 'info');
       render();
     }
 
