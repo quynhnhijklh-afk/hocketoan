@@ -829,10 +829,11 @@
       if (!(window.cloudSync && window.cloudSync.enabled)) throw new Error('Bạn cần đăng nhập Google để dùng AI nhé.');
     }
     const aiTimeout = (ms, label) => new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT ' + label)), ms));
-    const aiSkippable = (e) => /TIMEOUT|not found|404|NOT_FOUND|is not supported|deprecated|no longer/i.test(String((e && e.message) || e));
+    const aiSkippable = (e) => /TIMEOUT|not found|404|NOT_FOUND|is not supported|deprecated|no longer|429|quota|RESOURCE_EXHAUSTED|503|UNAVAILABLE|overloaded|high demand/i.test(String((e && e.message) || e));
 
     window.aiGenerate = async (parts, system) => {
       aiNeedLogin();
+      let lastErr = null;
       for (let n = 0; n < AI_MODELS.length; n++) {
         const i = (aiIdx + n) % AI_MODELS.length;
         const name = AI_MODELS[i];
@@ -844,10 +845,11 @@
           return text;
         } catch (e) {
           console.error('[AI] model ' + name + ' lỗi:', e);
+          lastErr = e;
           if (!aiSkippable(e)) throw e;
         }
       }
-      throw new Error('AI không phản hồi sau khi thử nhiều model. Hãy kiểm tra mạng, tắt AdBlock/VPN rồi thử lại; nếu vẫn lỗi, nhấn F12 → Console để xem chi tiết.');
+      throw new Error('AI không phản hồi sau khi thử nhiều model. Lỗi cuối: ' + String((lastErr && lastErr.message) || lastErr).slice(0, 220));
     };
     // Gọi 1 lần trước khi chat để chọn ra model đang hoạt động
     window.aiReady = async () => { if (!aiVerified) await window.aiGenerate('Trả lời đúng một chữ: ok'); };
@@ -860,7 +862,7 @@
       if (/đăng nhập|Quá thời gian|Chưa kết nối|AI không phản hồi/.test(m)) return m;
       if (/not found|404|NOT_FOUND|is not supported/i.test(m)) return 'Model AI hiện không dùng được. Hãy sửa danh sách AI_MODELS trong code sang model còn hỗ trợ. (' + m.slice(0, 140) + ')';
       if (/403|PERMISSION|has not been used|has not been enabled|AI Logic|API key not valid|blocked/i.test(m)) return 'Chưa bật Firebase AI Logic: vào Firebase Console → AI Services → AI Logic → Get started → chọn Gemini Developer API.';
-      if (/429|quota|RESOURCE_EXHAUSTED|rate/i.test(m)) return 'AI đang quá tải hoặc hết lượt miễn phí, hãy thử lại sau ít phút nhé.';
+      if (/429|quota|RESOURCE_EXHAUSTED|rate limit/i.test(m)) return 'AI đang hết lượt miễn phí hoặc quá tải, hãy thử lại sau ít phút nhé. (' + m.slice(0, 160) + ')';
       return 'Lỗi AI: ' + m.slice(0, 200);
     };
 
