@@ -449,6 +449,92 @@
     })();
   </script>
 
+  <!-- AI Chatbot -->
+  <div id="ai-widget" class="fixed bottom-4 right-[4.75rem] z-[70]">
+    <button type="button" id="ai-fab" class="w-12 h-12 rounded-full bg-gradient-to-br from-mint-100 to-blush-200 border-2 border-white shadow-soft text-xl hover:scale-105 transition" title="Hỏi trợ lý kế toán AI">🤖</button>
+  </div>
+  <div id="ai-panel" class="hidden fixed bottom-20 right-4 z-[70] w-[min(92vw,22rem)] h-[min(70vh,30rem)] bg-white rounded-3xl shadow-2xl border border-cream-200 flex-col overflow-hidden">
+    <div class="flex items-center justify-between px-4 py-2.5 bg-cream-100/80 border-b border-cream-200">
+      <h3 class="text-sm font-extrabold text-slate-800">🤖 Trợ lý kế toán AI</h3>
+      <div class="flex items-center gap-1">
+        <button type="button" id="ai-clear" class="p-1 rounded-lg hover:bg-cream-200 text-slate-500 text-xs" title="Xóa cuộc trò chuyện">🗑</button>
+        <button type="button" id="ai-close" class="p-1 rounded-lg hover:bg-cream-200 text-slate-500 text-sm" title="Đóng">✕</button>
+      </div>
+    </div>
+    <div id="ai-msgs" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2.5 text-xs"></div>
+    <div class="p-2.5 border-t border-cream-200 flex gap-2 items-end">
+      <textarea id="ai-input" rows="1" placeholder="Hỏi về kế toán, định khoản, công thức..." class="flex-1 min-w-0 max-h-24 px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-mint-200 resize-none"></textarea>
+      <button type="button" id="ai-send" class="px-3 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold disabled:opacity-50">Gửi</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      let chat = null, busy = false;
+      const msgs = $('ai-msgs');
+
+      function addMsg(role, html) {
+        const d = document.createElement('div');
+        d.className = role === 'user'
+          ? 'ml-8 self-end bg-mint-100 text-mint-800 rounded-2xl rounded-br-md px-3 py-2 font-semibold whitespace-pre-wrap'
+          : 'mr-8 bg-cream-100 text-slate-700 rounded-2xl rounded-bl-md px-3 py-2 leading-relaxed';
+        d.innerHTML = html;
+        msgs.appendChild(d);
+        msgs.scrollTop = msgs.scrollHeight;
+        return d;
+      }
+      function welcome() {
+        msgs.innerHTML = '';
+        addMsg('bot', 'Chào bạn! Mình là trợ lý kế toán 🐰 Bạn cứ hỏi về định khoản, công thức, khái niệm... hoặc dán đoạn ghi chú vào để mình tóm tắt nhé!');
+      }
+      function setOpen(open) {
+        const panel = $('ai-panel');
+        panel.classList.toggle('hidden', !open);
+        panel.classList.toggle('flex', open);
+        if (open) {
+          const mc = $('music-close'); if (mc) mc.click(); // đóng bảng nhạc để khỏi chồng nhau
+          setTimeout(() => $('ai-input').focus(), 50);
+        }
+      }
+      const isOpen = () => !$('ai-panel').classList.contains('hidden');
+
+      async function send() {
+        const text = $('ai-input').value.trim();
+        if (!text || busy) return;
+        $('ai-input').value = '';
+        $('ai-input').style.height = 'auto';
+        addMsg('user', escapeHtml(text));
+        busy = true; $('ai-send').disabled = true;
+        const bot = addMsg('bot', '<span class="animate-pulse text-slate-400">AI đang trả lời...</span>');
+        try {
+          if (!window.aiChatStart) throw new Error('AI chưa sẵn sàng, hãy tải lại trang rồi thử lại nhé.');
+          if (!chat) chat = window.aiChatStart(AI_TUTOR_SYSTEM);
+          const ctx = (state.subjectId && state.view !== 'home') ? '(Môn đang học: ' + getSubject(state.subjectId).name + ') ' : '';
+          const res = await chat.sendMessageStream(ctx + text);
+          let acc = '';
+          for await (const chunk of res.stream) {
+            acc += chunk.text();
+            bot.innerHTML = aiFmt(acc);
+            msgs.scrollTop = msgs.scrollHeight;
+          }
+          if (!acc) bot.innerHTML = '<span class="text-slate-400">AI không trả lời được câu này, bạn thử hỏi lại theo cách khác nhé.</span>';
+        } catch (err) {
+          bot.innerHTML = '<span class="text-rose-600 font-semibold">' + escapeHtml(window.aiFormatError ? window.aiFormatError(err) : (err.message || err)) + '</span>';
+        }
+        busy = false; $('ai-send').disabled = false;
+      }
+
+      welcome();
+      $('ai-fab').addEventListener('click', () => setOpen(!isOpen()));
+      $('ai-close').addEventListener('click', () => setOpen(false));
+      $('music-fab').addEventListener('click', () => { if (isOpen()) setOpen(false); });
+      $('ai-clear').addEventListener('click', () => { chat = null; welcome(); });
+      $('ai-send').addEventListener('click', send);
+      $('ai-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+      $('ai-input').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 96) + 'px'; });
+    })();
+  </script>
+
   <!-- Footer -->
   <footer class="mt-auto py-5 border-t-2 border-cream-200 bg-white/70 text-center text-xs font-semibold text-blush-400">
     Chăm học như thỏ nhỏ StudyBunny 🐰💗 · Chúc bạn thi thật tốt nha!
@@ -456,11 +542,12 @@
 
   <!-- Firebase Cloud Sync Module -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
     import {
       initializeFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
+    import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-ai.js";
 
     // =====================================================================
     // ⚙️ CHỖ DÁN MÃ KẾT NỐI ĐỂ BẬT CHỮ XANH "ĐỒNG BỘ CHUNG • ONLINE"
@@ -717,6 +804,49 @@
     window.signOutGoogle = async () => {
       if (!fbAuth) return;
       try { await signOut(fbAuth); } catch (e) { console.error(e); }
+    };
+
+    /* ---------- Gemini AI (Firebase AI Logic) ---------- */
+    // Đổi tên model ở đây nếu Google ngừng hỗ trợ model này.
+    const AI_MODEL = 'gemini-3.6-flash';
+    let aiInstance = null;
+    const aiModels = {};
+    function aiModelFor(system) {
+      if (!fbApp) throw new Error('Chưa kết nối Firebase, hãy đăng nhập Google trước nhé.');
+      if (!aiInstance) aiInstance = getAI(fbApp, { backend: new GoogleAIBackend() });
+      const key = system || '';
+      if (!aiModels[key]) {
+        aiModels[key] = getGenerativeModel(aiInstance, {
+          model: AI_MODEL,
+          systemInstruction: system || undefined,
+          generationConfig: { temperature: 0.4 }
+        });
+      }
+      return aiModels[key];
+    }
+    function aiNeedLogin() {
+      if (!(window.cloudSync && window.cloudSync.enabled)) throw new Error('Bạn cần đăng nhập Google để dùng AI nhé.');
+    }
+    window.aiGenerate = async (parts, system) => {
+      aiNeedLogin();
+      const model = aiModelFor(system);
+      const result = await Promise.race([
+        model.generateContent(parts),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian chờ AI (60 giây), hãy thử lại nhé.')), 60000))
+      ]);
+      return result.response.text();
+    };
+    window.aiChatStart = (system) => {
+      aiNeedLogin();
+      return aiModelFor(system).startChat({ history: [] });
+    };
+    window.aiFormatError = (e) => {
+      const m = String((e && (e.message || e.code)) || e);
+      if (/đăng nhập|Quá thời gian|Chưa kết nối/.test(m)) return m;
+      if (/not found|404|NOT_FOUND|is not supported/i.test(m)) return 'Model AI hiện không dùng được. Hãy đổi tên model AI_MODEL trong code sang model còn hỗ trợ. (' + m.slice(0, 140) + ')';
+      if (/403|PERMISSION|has not been used|has not been enabled|AI Logic|API key not valid|blocked/i.test(m)) return 'Chưa bật Firebase AI Logic: vào Firebase Console → AI Services → AI Logic → Get started → chọn Gemini Developer API.';
+      if (/429|quota|RESOURCE_EXHAUSTED|rate/i.test(m)) return 'AI đang quá tải hoặc hết lượt miễn phí, hãy thử lại sau ít phút nhé.';
+      return 'Lỗi AI: ' + m.slice(0, 200);
     };
 
     window.retryCloudSync = () => {
@@ -1434,7 +1564,9 @@
             <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-cream-100 text-slate-500">✕</button>
           </div>
           ${body}
+          <div id="ai-sum-box" class="hidden mt-3 p-3.5 rounded-2xl bg-mint-50 border border-mint-200 text-xs leading-relaxed text-slate-700 max-h-[30vh] overflow-y-auto"></div>
           <div class="flex justify-end gap-2 mt-4">
+            <button id="ai-sum-btn" onclick="aiSummarizeDoc('${subjectId}', '${doc.id}')" class="px-4 py-2 rounded-xl bg-mint-100 hover:bg-mint-200 text-mint-700 text-sm font-bold disabled:opacity-50">🤖 Tóm tắt bằng AI</button>
             <button onclick="downloadDoc('${subjectId}', '${doc.id}')" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-sm font-bold">Tải về</button>
             <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-mint-600 text-white text-sm font-bold">Đóng</button>
           </div>
@@ -2321,6 +2453,88 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
       `;
     }
 
+    /* ---------- AI: gia sư giải thích / tóm tắt ---------- */
+    const AI_TUTOR_SYSTEM = 'Bạn là gia sư kế toán thân thiện cho sinh viên Việt Nam. Luôn trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu, đúng chuẩn mực kế toán Việt Nam. Dùng ví dụ định khoản khi cần. Không bịa số liệu hay điều khoản; nếu không chắc thì nói rõ. Có thể dùng **in đậm** cho ý chính, không dùng bảng.';
+
+    function aiFmt(t) {
+      return escapeHtml(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    }
+
+    function aiExplainHtml(idx) {
+      const ses = state.session;
+      const e = (ses.aiExp || {})[idx];
+      const btn = (label) => `<button onclick="aiExplain(${idx})" class="px-3 py-1.5 rounded-xl bg-mint-100 hover:bg-mint-200 border border-mint-200 text-mint-700 text-xs font-bold transition">${label}</button>`;
+      if (!e) return `<div class="mt-3">${btn('🤖 AI giải thích chi tiết')}</div>`;
+      if (e.loading) return '<div class="mt-3 text-xs font-bold text-mint-700 animate-pulse">🤖 AI đang suy nghĩ...</div>';
+      if (e.err) return `<div class="mt-3 text-xs font-semibold text-rose-600">${escapeHtml(e.err)}</div><div class="mt-2">${btn('↻ Thử lại')}</div>`;
+      return `<div class="mt-3 p-3.5 rounded-2xl bg-mint-50 border border-mint-200 text-xs leading-relaxed text-slate-700"><div class="font-extrabold text-mint-700 mb-1">🤖 Gia sư AI giải thích</div>${aiFmt(e.text)}<div class="mt-2">${btn('↻ Giải thích lại')}</div></div>`;
+    }
+
+    async function aiExplain(idx) {
+      const ses = state.session;
+      const q = ses.questions[idx];
+      ses.aiExp = ses.aiExp || {};
+      ses.aiExp[idx] = { loading: true };
+      render({ soft: true });
+      try {
+        if (!window.aiGenerate) throw new Error('AI chưa sẵn sàng, hãy tải lại trang rồi thử lại nhé.');
+        const L = ['A', 'B', 'C', 'D', 'E'];
+        const chosen = ses.answers[idx];
+        const prompt =
+          'Hãy giải thích câu trắc nghiệm kế toán sau cho sinh viên.\n\n' +
+          'Câu hỏi: ' + q.text + '\n' +
+          q.options.map((o, i) => (L[i] || (i + 1)) + '. ' + o).join('\n') + '\n\n' +
+          'Đáp án đúng: ' + (L[q.answer] || '?') + '. ' + (q.options[q.answer] || '') + '\n' +
+          (chosen !== undefined ? 'Sinh viên đã chọn: ' + (L[chosen] || '?') + '. ' + (q.options[chosen] || '') + (chosen === q.answer ? ' (đúng)' : ' (sai)') + '\n' : 'Sinh viên chưa chọn đáp án.\n') +
+          (q.explanation ? 'Lời giải gợi ý có sẵn: ' + q.explanation + '\n' : '') +
+          '\nYêu cầu: (1) vì sao đáp án đúng là đúng, (2) vì sao từng phương án còn lại sai, (3) nếu sinh viên chọn sai thì chỉ ra chỗ dễ nhầm. Tối đa khoảng 180 từ.';
+        const text = await window.aiGenerate(prompt, AI_TUTOR_SYSTEM);
+        ses.aiExp[idx] = { text };
+      } catch (err) {
+        ses.aiExp[idx] = { err: window.aiFormatError ? window.aiFormatError(err) : String(err.message || err) };
+      }
+      if (state.session === ses && (state.view === 'quiz_active' || state.view === 'quiz_review')) render({ soft: true });
+    }
+
+    async function aiSummarizeDoc(subjectId, docId) {
+      const doc = (appData.docs[subjectId] || []).find(d => d.id === docId);
+      if (!doc) return;
+      const box = document.getElementById('ai-sum-box');
+      const btn = document.getElementById('ai-sum-btn');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = '<span class="animate-pulse font-bold text-mint-700">🤖 AI đang đọc và tóm tắt...</span>';
+      if (btn) btn.disabled = true;
+      try {
+        if (!window.aiGenerate) throw new Error('AI chưa sẵn sàng, hãy tải lại trang rồi thử lại nhé.');
+        const intro = 'Hãy tóm tắt tài liệu "' + doc.name + '" (môn ' + getSubject(subjectId).name + ') cho sinh viên ôn thi: nêu các ý chính theo gạch đầu dòng, công thức/định nghĩa quan trọng, và 3 điểm dễ ra thi. Ngắn gọn, tối đa khoảng 250 từ.';
+        const nm = (doc.name || '').toLowerCase();
+        let parts;
+        if (doc.contentText) {
+          parts = [intro + '\n\nNội dung:\n' + doc.contentText.slice(0, 60000)];
+        } else if (doc.dataUrl && nm.endsWith('.docx') && window.mammoth) {
+          const buf = await (await fetch(doc.dataUrl)).arrayBuffer();
+          const r = await window.mammoth.extractRawText({ arrayBuffer: buf });
+          if (!r.value || !r.value.trim()) throw new Error('File Word này trống, không có gì để tóm tắt.');
+          parts = [intro + '\n\nNội dung:\n' + r.value.slice(0, 60000)];
+        } else if (doc.dataUrl && (doc.type === 'application/pdf' || (doc.type || '').startsWith('image/'))) {
+          const m = doc.dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+          if (!m) throw new Error('Không đọc được dữ liệu file này.');
+          parts = [intro, { inlineData: { mimeType: m[1], data: m[2] } }];
+        } else {
+          throw new Error('AI chỉ tóm tắt được file TXT, Word (.docx), PDF và hình ảnh tải lên trực tiếp (không đọc được link Drive/OneDrive).');
+        }
+        const text = await window.aiGenerate(parts, AI_TUTOR_SYSTEM);
+        const b2 = document.getElementById('ai-sum-box');
+        if (b2) b2.innerHTML = '<div class="font-extrabold text-mint-700 mb-1">🤖 Tóm tắt bằng AI</div>' + aiFmt(text);
+      } catch (err) {
+        const b2 = document.getElementById('ai-sum-box');
+        if (b2) b2.innerHTML = '<span class="text-rose-600 font-semibold">' + escapeHtml(window.aiFormatError ? window.aiFormatError(err) : (err.message || err)) + '</span>';
+      }
+      const bt2 = document.getElementById('ai-sum-btn');
+      if (bt2) bt2.disabled = false;
+    }
+
     function renderQuestionCard(q, idx) {
       const ses = state.session;
       const chosen = ses.answers[idx];
@@ -2369,6 +2583,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
                   <div class="mt-3 p-4 rounded-2xl bg-[#FFFBEB] border border-amber-200 text-sm text-amber-950">
                     <div class="font-bold mb-1">Đáp án đúng: ${(letters[q.answer] || '').toUpperCase()}. ${escapeHtml(q.options[q.answer] || '')}</div>
                     <div class="text-xs leading-relaxed text-amber-900">${escapeHtml(q.explanation || 'Chưa có lời giải thích chi tiết.')}</div>
+                    ${aiExplainHtml(idx)}
                   </div>
                 ` : ''}
               </div>
@@ -2636,6 +2851,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
                     <div class="p-4 rounded-2xl bg-[#FFFBEB] border border-amber-200 text-sm text-amber-950">
                       <div class="font-bold mb-1">Đáp án tham khảo: ${(letters[q.answer] || '').toUpperCase()}. ${escapeHtml(q.options[q.answer] || '')}</div>
                       <div class="text-xs leading-relaxed text-amber-900">${escapeHtml(q.explanation || 'Chưa có lời giải thích chi tiết.')}</div>
+                      ${aiExplainHtml(i)}
                     </div>
                   </div>
                 </div>
