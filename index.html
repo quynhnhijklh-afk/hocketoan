@@ -211,6 +211,12 @@
     <main id="app" class="flex-1 min-w-0 fade-in"></main>
   </div>
 
+  <!-- YouTube Background Layer (nằm sau toàn bộ nội dung) -->
+  <div id="yt-bg" aria-hidden="true">
+    <div id="yt-player"></div>
+    <div id="yt-bg-overlay"></div>
+  </div>
+
   <!-- YouTube Music Player -->
   <div id="music-widget" class="fixed bottom-4 right-4 z-[70] flex flex-col items-end gap-2">
     <div id="music-panel" class="music-collapsed w-[min(92vw,20rem)] bg-white rounded-3xl shadow-2xl border border-cream-200 p-3">
@@ -218,7 +224,6 @@
         <h3 class="text-sm font-extrabold text-slate-800">🎵 Nhạc học bài</h3>
         <button type="button" id="music-close" class="p-1 rounded-lg hover:bg-cream-100 text-slate-500 text-sm" title="Thu nhỏ (nhạc vẫn phát)">✕</button>
       </div>
-      <div class="rounded-2xl overflow-hidden bg-slate-900 aspect-video"><div id="yt-player"></div></div>
       <div class="flex gap-2 mt-2.5">
         <input id="yt-url" type="text" placeholder="Dán link YouTube / playlist..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-mint-200" />
         <button type="button" id="yt-load" class="px-3 py-2 rounded-xl bg-mint-100 hover:bg-mint-200 text-mint-700 text-xs font-bold whitespace-nowrap">▶ Phát</button>
@@ -230,15 +235,31 @@
         <span class="text-sm" title="Âm lượng">🔊</span>
         <input id="yt-vol" type="range" min="0" max="100" value="60" class="flex-1 min-w-0 accent-pink-400" />
       </div>
-      <label class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-slate-500 cursor-pointer">
-        <input id="yt-loop" type="checkbox" checked class="accent-pink-400" /> Lặp lại
-      </label>
+      <div class="flex items-center gap-4 mt-2">
+        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer">
+          <input id="yt-loop" type="checkbox" checked class="accent-pink-400" /> Lặp lại
+        </label>
+        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer">
+          <input id="yt-bg-on" type="checkbox" checked class="accent-pink-400" /> Video làm nền
+        </label>
+      </div>
+      <div class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-slate-500">
+        <span title="Độ phủ màu sáng lên video (kéo cao cho dễ đọc chữ)">🌫️ Độ phủ</span>
+        <input id="yt-overlay" type="range" min="0" max="85" value="40" class="flex-1 min-w-0 accent-pink-400" />
+      </div>
+      <button type="button" id="yt-stop" class="w-full mt-2.5 px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-600 text-xs font-bold">⏹ Tắt nhạc &amp; trả lại nền thường</button>
       <div id="yt-msg" class="text-[11px] font-semibold text-coral-600 mt-1.5 hidden"></div>
     </div>
     <button type="button" id="music-fab" class="w-12 h-12 rounded-full bg-gradient-to-br from-blush-200 to-mint-100 border-2 border-white shadow-soft text-xl hover:scale-105 transition" title="Nhạc học bài">🎵</button>
   </div>
   <style>
     .music-collapsed { position: absolute; right: 0; bottom: 0; visibility: hidden; height: 0; padding: 0 !important; border: 0 !important; overflow: hidden; }
+    #yt-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s ease; background: #FFF9FB; }
+    #yt-bg.on { opacity: 1; visibility: visible; }
+    #yt-bg iframe, #yt-bg #yt-player { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); border: 0; pointer-events: none; }
+    #yt-bg-overlay { position: absolute; inset: 0; background: #FFF9FB; opacity: .4; }
+    body.has-yt-bg .bunny-card { background: rgba(255,255,255,.84); }
+    body.has-yt-bg footer { background: rgba(255,255,255,.8); }
     .music-playing { animation: musicPulse 1.6s ease-in-out infinite; }
     @keyframes musicPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,114,182,.45); } 50% { box-shadow: 0 0 0 9px rgba(244,114,182,0); } }
   </style>
@@ -246,7 +267,7 @@
     (function () {
       const $ = (id) => document.getElementById(id);
       const LS = 'yt_music_state';
-      let player = null, apiCb = null, isList = false;
+      let player = null, apiCb = null, isList = false, started = false;
 
       const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
       const save = (o) => { try { localStorage.setItem(LS, JSON.stringify({ ...load(), ...o })); } catch (e) {} };
@@ -285,6 +306,19 @@
         }
       }
 
+      function applyBg() {
+        const on = started && $('yt-bg-on').checked;
+        $('yt-bg').classList.toggle('on', on);
+        document.body.classList.toggle('has-yt-bg', on);
+      }
+      function applyOverlay() { $('yt-bg-overlay').style.opacity = (parseInt($('yt-overlay').value, 10) / 100).toString(); }
+      function stopAll() {
+        if (player && player.stopVideo) { try { player.stopVideo(); } catch (e) {} }
+        started = false;
+        setPlaying(false);
+        applyBg();
+      }
+
       function setPlaying(on) {
         $('yt-toggle').textContent = on ? '⏸' : '▶';
         $('music-fab').classList.toggle('music-playing', on);
@@ -313,10 +347,12 @@
         msg('');
         save({ url: $('yt-url').value.trim() });
         isList = !!p.list;
+        started = true;
+        applyBg();
         ensureApi(() => {
           const vol = parseInt($('yt-vol').value, 10);
           if (!player) {
-            const vars = { playsinline: 1, rel: 0, autoplay: 1 };
+            const vars = { playsinline: 1, rel: 0, autoplay: 1, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, iv_load_policy: 3 };
             if (p.list) { vars.listType = 'playlist'; vars.list = p.list; }
             player = new window.YT.Player('yt-player', {
               width: '100%', height: '100%',
@@ -340,10 +376,17 @@
       if (st.url) $('yt-url').value = st.url;
       if (typeof st.vol === 'number') $('yt-vol').value = st.vol;
       if (typeof st.loop === 'boolean') $('yt-loop').checked = st.loop;
+      if (typeof st.bg === 'boolean') $('yt-bg-on').checked = st.bg;
+      if (typeof st.overlay === 'number') $('yt-overlay').value = st.overlay;
+      applyOverlay();
 
       $('music-fab').addEventListener('click', () => $('music-panel').classList.toggle('music-collapsed'));
       $('music-close').addEventListener('click', () => $('music-panel').classList.add('music-collapsed'));
       $('yt-load').addEventListener('click', start);
+      $('yt-stop').addEventListener('click', () => { stopAll(); });
+      $('yt-bg-on').addEventListener('change', (e) => { save({ bg: e.target.checked }); applyBg(); });
+      $('yt-overlay').addEventListener('input', (e) => { save({ overlay: parseInt(e.target.value, 10) }); applyOverlay(); });
+      $('yt-url').addEventListener('input', (e) => { if (!e.target.value.trim()) stopAll(); });
       $('yt-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
       $('yt-toggle').addEventListener('click', () => {
         if (!player || !player.getPlayerState) { start(); return; }
