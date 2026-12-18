@@ -224,6 +224,7 @@
         <h3 class="text-sm font-extrabold text-slate-800">🎵 Nhạc học bài</h3>
         <button type="button" id="music-close" class="p-1 rounded-lg hover:bg-cream-100 text-slate-500 text-sm" title="Thu nhỏ (nhạc vẫn phát)">✕</button>
       </div>
+      <div id="yt-slot" class="hidden aspect-video rounded-2xl bg-slate-900/90 mb-2.5"></div>
       <div class="flex gap-2 mt-2.5">
         <input id="yt-url" type="text" placeholder="Dán link YouTube / playlist..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-mint-200" />
         <button type="button" id="yt-load" class="px-3 py-2 rounded-xl bg-mint-100 hover:bg-mint-200 text-mint-700 text-xs font-bold whitespace-nowrap">▶ Phát</button>
@@ -235,6 +236,12 @@
         <span class="text-sm" title="Âm lượng">🔊</span>
         <input id="yt-vol" type="range" min="0" max="100" value="60" class="flex-1 min-w-0 accent-pink-400" />
       </div>
+      <div class="flex items-center gap-2 mt-2.5">
+        <button type="button" id="yt-back" class="px-2 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-[11px] font-bold text-slate-600" title="Lùi 10 giây">-10s</button>
+        <input id="yt-seek" type="range" min="0" max="1000" value="0" class="flex-1 min-w-0 accent-pink-400" title="Kéo để tua video" />
+        <button type="button" id="yt-fwd" class="px-2 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-[11px] font-bold text-slate-600" title="Tua tới 10 giây">+10s</button>
+      </div>
+      <div id="yt-time" class="text-[11px] font-semibold text-slate-400 text-center mt-0.5">0:00 / 0:00</div>
       <div class="flex items-center gap-4 mt-2">
         <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer">
           <input id="yt-loop" type="checkbox" checked class="accent-pink-400" /> Lặp lại
@@ -258,6 +265,9 @@
     #yt-bg.on { opacity: 1; visibility: visible; }
     #yt-bg iframe, #yt-bg #yt-player { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); border: 0; pointer-events: none; }
     #yt-bg-overlay { position: absolute; inset: 0; background: #FFF9FB; opacity: .4; }
+    #yt-bg.mini { z-index: 71; border-radius: 1rem; background: #0f172a; pointer-events: auto; }
+    #yt-bg.mini iframe, #yt-bg.mini #yt-player { top: 0; left: 0; transform: none; width: 100%; height: 100%; pointer-events: auto; }
+    #yt-bg.mini #yt-bg-overlay { display: none; }
     body.has-yt-bg .bunny-card { background: rgba(255,255,255,.84); }
     body.has-yt-bg footer { background: rgba(255,255,255,.8); }
     .music-playing { animation: musicPulse 1.6s ease-in-out infinite; }
@@ -306,10 +316,28 @@
         }
       }
 
+      // Khi tắt "Video làm nền" và mở bảng 🎵, video hiện nhỏ ngay trong bảng
+      function layout() {
+        const bg = $('yt-bg'), slot = $('yt-slot');
+        const panelOpen = !$('music-panel').classList.contains('music-collapsed');
+        const mini = started && !$('yt-bg-on').checked && panelOpen;
+        slot.classList.toggle('hidden', !mini);
+        bg.classList.toggle('mini', mini);
+        if (mini) {
+          const r = slot.getBoundingClientRect();
+          Object.assign(bg.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto', inset: 'auto' });
+          bg.style.top = r.top + 'px'; bg.style.left = r.left + 'px';
+        } else {
+          bg.style.top = bg.style.left = bg.style.width = bg.style.height = bg.style.right = bg.style.bottom = '';
+          bg.style.inset = '';
+        }
+        return mini;
+      }
       function applyBg() {
-        const on = started && $('yt-bg-on').checked;
-        $('yt-bg').classList.toggle('on', on);
-        document.body.classList.toggle('has-yt-bg', on);
+        const full = started && $('yt-bg-on').checked;
+        const mini = layout();
+        $('yt-bg').classList.toggle('on', full || mini);
+        document.body.classList.toggle('has-yt-bg', full);
       }
       function applyOverlay() { $('yt-bg-overlay').style.opacity = (parseInt($('yt-overlay').value, 10) / 100).toString(); }
       function stopAll() {
@@ -380,8 +408,30 @@
       if (typeof st.overlay === 'number') $('yt-overlay').value = st.overlay;
       applyOverlay();
 
-      $('music-fab').addEventListener('click', () => $('music-panel').classList.toggle('music-collapsed'));
-      $('music-close').addEventListener('click', () => $('music-panel').classList.add('music-collapsed'));
+      $('music-fab').addEventListener('click', () => { $('music-panel').classList.toggle('music-collapsed'); applyBg(); });
+      $('music-close').addEventListener('click', () => { $('music-panel').classList.add('music-collapsed'); applyBg(); });
+      window.addEventListener('resize', applyBg);
+
+      /* Thanh tua video */
+      const fmt = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+      let dragging = false;
+      setInterval(() => {
+        if (!player || !player.getDuration || dragging) return;
+        const d = player.getDuration() || 0, c = player.getCurrentTime() || 0;
+        $('yt-seek').value = d ? Math.round(c / d * 1000) : 0;
+        $('yt-time').textContent = fmt(c) + ' / ' + fmt(d);
+      }, 500);
+      $('yt-seek').addEventListener('input', () => {
+        dragging = true;
+        const d = player && player.getDuration ? player.getDuration() : 0;
+        $('yt-time').textContent = fmt($('yt-seek').value / 1000 * d) + ' / ' + fmt(d);
+      });
+      $('yt-seek').addEventListener('change', () => {
+        if (player && player.seekTo) { const d = player.getDuration() || 0; player.seekTo($('yt-seek').value / 1000 * d, true); }
+        dragging = false;
+      });
+      $('yt-back').addEventListener('click', () => { if (player && player.seekTo) player.seekTo(Math.max(0, player.getCurrentTime() - 10), true); });
+      $('yt-fwd').addEventListener('click', () => { if (player && player.seekTo) player.seekTo(player.getCurrentTime() + 10, true); });
       $('yt-load').addEventListener('click', start);
       $('yt-stop').addEventListener('click', () => { stopAll(); });
       $('yt-bg-on').addEventListener('change', (e) => { save({ bg: e.target.checked }); applyBg(); });
