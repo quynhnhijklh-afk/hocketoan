@@ -211,6 +211,151 @@
     <main id="app" class="flex-1 min-w-0 fade-in"></main>
   </div>
 
+  <!-- YouTube Music Player -->
+  <div id="music-widget" class="fixed bottom-4 right-4 z-[70] flex flex-col items-end gap-2">
+    <div id="music-panel" class="music-collapsed w-[min(92vw,20rem)] bg-white rounded-3xl shadow-2xl border border-cream-200 p-3">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-slate-800">🎵 Nhạc học bài</h3>
+        <button type="button" id="music-close" class="p-1 rounded-lg hover:bg-cream-100 text-slate-500 text-sm" title="Thu nhỏ (nhạc vẫn phát)">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-slate-900 aspect-video"><div id="yt-player"></div></div>
+      <div class="flex gap-2 mt-2.5">
+        <input id="yt-url" type="text" placeholder="Dán link YouTube / playlist..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-mint-200" />
+        <button type="button" id="yt-load" class="px-3 py-2 rounded-xl bg-mint-100 hover:bg-mint-200 text-mint-700 text-xs font-bold whitespace-nowrap">▶ Phát</button>
+      </div>
+      <div class="flex items-center gap-2 mt-2.5">
+        <button type="button" id="yt-prev" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-sm" title="Bài trước">⏮</button>
+        <button type="button" id="yt-toggle" class="w-9 h-9 rounded-full bg-blush-400 hover:bg-blush-500 text-white text-base" title="Phát/Tạm dừng">▶</button>
+        <button type="button" id="yt-next" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-sm" title="Bài sau">⏭</button>
+        <span class="text-sm" title="Âm lượng">🔊</span>
+        <input id="yt-vol" type="range" min="0" max="100" value="60" class="flex-1 min-w-0 accent-pink-400" />
+      </div>
+      <label class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-slate-500 cursor-pointer">
+        <input id="yt-loop" type="checkbox" checked class="accent-pink-400" /> Lặp lại
+      </label>
+      <div id="yt-msg" class="text-[11px] font-semibold text-coral-600 mt-1.5 hidden"></div>
+    </div>
+    <button type="button" id="music-fab" class="w-12 h-12 rounded-full bg-gradient-to-br from-blush-200 to-mint-100 border-2 border-white shadow-soft text-xl hover:scale-105 transition" title="Nhạc học bài">🎵</button>
+  </div>
+  <style>
+    .music-collapsed { position: absolute; right: 0; bottom: 0; visibility: hidden; height: 0; padding: 0 !important; border: 0 !important; overflow: hidden; }
+    .music-playing { animation: musicPulse 1.6s ease-in-out infinite; }
+    @keyframes musicPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,114,182,.45); } 50% { box-shadow: 0 0 0 9px rgba(244,114,182,0); } }
+  </style>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const LS = 'yt_music_state';
+      let player = null, apiCb = null, isList = false;
+
+      const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
+      const save = (o) => { try { localStorage.setItem(LS, JSON.stringify({ ...load(), ...o })); } catch (e) {} };
+      const msg = (t) => { const el = $('yt-msg'); el.textContent = t || ''; el.classList.toggle('hidden', !t); };
+
+      function parse(url) {
+        url = (url || '').trim();
+        if (!url) return null;
+        let vid = null, list = null;
+        try {
+          const u = new URL(/^https?:\/\//i.test(url) ? url : 'https://' + url);
+          const h = u.hostname.replace(/^(www|m|music)\./, '');
+          if (!(h === 'youtube.com' || h === 'youtu.be' || h === 'youtube-nocookie.com')) return null;
+          list = u.searchParams.get('list');
+          if (h === 'youtu.be') vid = u.pathname.slice(1).split('/')[0];
+          else if (u.pathname === '/watch') vid = u.searchParams.get('v');
+          else { const m = u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/); if (m) vid = m[1]; }
+        } catch (e) { return null; }
+        if (vid && !/^[\w-]{11}$/.test(vid)) vid = null;
+        if (list && !/^[\w-]+$/.test(list)) list = null;
+        if (list && list.startsWith('RD')) list = null; // mix tự động không phát được qua embed
+        if (!vid && !list) return null;
+        return { vid, list };
+      }
+
+      function ensureApi(cb) {
+        if (window.YT && window.YT.Player) { cb(); return; }
+        apiCb = cb;
+        if (!$('yt-api')) {
+          window.onYouTubeIframeAPIReady = () => { if (apiCb) apiCb(); };
+          const sc = document.createElement('script');
+          sc.id = 'yt-api';
+          sc.src = 'https://www.youtube.com/iframe_api';
+          sc.onerror = () => msg('Không tải được YouTube. Kiểm tra mạng / AdBlock nhé.');
+          document.head.appendChild(sc);
+        }
+      }
+
+      function setPlaying(on) {
+        $('yt-toggle').textContent = on ? '⏸' : '▶';
+        $('music-fab').classList.toggle('music-playing', on);
+      }
+
+      function onState(e) {
+        const S = window.YT.PlayerState;
+        if (e.data === S.PLAYING) setPlaying(true);
+        else if (e.data === S.PAUSED) setPlaying(false);
+        else if (e.data === S.ENDED) {
+          setPlaying(false);
+          if (!isList && $('yt-loop').checked) { player.seekTo(0); player.playVideo(); }
+        }
+      }
+      function onError(e) {
+        const c = e.data;
+        if (c === 101 || c === 150) msg('Video này không cho phát nhúng, thử video khác nhé!');
+        else if (c === 100) msg('Không tìm thấy video (bị xóa hoặc riêng tư).');
+        else msg('Link YouTube lỗi, thử link khác nhé!');
+        setPlaying(false);
+      }
+
+      function start() {
+        const p = parse($('yt-url').value);
+        if (!p) { msg('Link YouTube không hợp lệ.'); return; }
+        msg('');
+        save({ url: $('yt-url').value.trim() });
+        isList = !!p.list;
+        ensureApi(() => {
+          const vol = parseInt($('yt-vol').value, 10);
+          if (!player) {
+            const vars = { playsinline: 1, rel: 0, autoplay: 1 };
+            if (p.list) { vars.listType = 'playlist'; vars.list = p.list; }
+            player = new window.YT.Player('yt-player', {
+              width: '100%', height: '100%',
+              videoId: p.list ? undefined : p.vid,
+              playerVars: vars,
+              events: {
+                onReady: (ev) => { ev.target.setVolume(vol); if (p.list) ev.target.setLoop($('yt-loop').checked); ev.target.playVideo(); },
+                onStateChange: onState,
+                onError: onError
+              }
+            });
+          } else {
+            if (p.list) { player.loadPlaylist({ listType: 'playlist', list: p.list }); player.setLoop($('yt-loop').checked); }
+            else player.loadVideoById(p.vid);
+            player.setVolume(vol);
+          }
+        });
+      }
+
+      const st = load();
+      if (st.url) $('yt-url').value = st.url;
+      if (typeof st.vol === 'number') $('yt-vol').value = st.vol;
+      if (typeof st.loop === 'boolean') $('yt-loop').checked = st.loop;
+
+      $('music-fab').addEventListener('click', () => $('music-panel').classList.toggle('music-collapsed'));
+      $('music-close').addEventListener('click', () => $('music-panel').classList.add('music-collapsed'));
+      $('yt-load').addEventListener('click', start);
+      $('yt-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
+      $('yt-toggle').addEventListener('click', () => {
+        if (!player || !player.getPlayerState) { start(); return; }
+        player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+      });
+      $('yt-prev').addEventListener('click', () => { if (player && isList) player.previousVideo(); else if (player) player.seekTo(0); });
+      $('yt-next').addEventListener('click', () => { if (player && isList) player.nextVideo(); });
+      $('yt-vol').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (player && player.setVolume) player.setVolume(v); save({ vol: v }); });
+      $('yt-loop').addEventListener('change', (e) => { save({ loop: e.target.checked }); if (player && isList && player.setLoop) player.setLoop(e.target.checked); });
+    })();
+  </script>
+
   <!-- Footer -->
   <footer class="mt-auto py-5 border-t-2 border-cream-200 bg-white/70 text-center text-xs font-semibold text-blush-400">
     Chăm học như thỏ nhỏ StudyBunny 🐰💗 · Chúc bạn thi thật tốt nha!
@@ -1048,7 +1193,7 @@
             <label class="block border-2 border-dashed border-mint-200 bg-mint-50/50 hover:bg-mint-50 rounded-2xl p-4 text-center cursor-pointer transition">
               <input id="doc-file-input" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg" class="hidden" onchange="const f=this.files[0]; document.getElementById('doc-file-name').textContent = f ? f.name : 'Chọn file từ máy của bạn'; if(f && !document.getElementById('doc-title-input').value) document.getElementById('doc-title-input').value = f.name;" />
               <div class="text-2xl mb-1">📁</div>
-              <div id="doc-file-name" class="text-sm font-bold text-mint-700">Chọn file trực tiếp (tối đa 50MB mỗi file)</div>
+              <div id="doc-file-name" class="text-sm font-bold text-mint-700">Chọn file trực tiếp (tối đa 700KB mỗi file)</div>
               <div class="text-[11px] text-slate-500 mt-0.5">Hỗ trợ PDF, PPT, DOC, XLS, TXT, hình ảnh</div>
             </label>
 
@@ -1106,8 +1251,8 @@
         showToast('Hãy chọn một file hoặc dán link Google Drive/OneDrive nhé!', 'warning');
         return;
       }
-      if (file && !externalUrl && file.size > 50 * 1024 * 1024) {
-        showToast('File lớn hơn 50MB! Vui lòng nén nhỏ file hoặc dán link Google Drive/OneDrive nhé.', 'warning');
+      if (file && !externalUrl && file.size > 700 * 1024) {
+        showToast('File lớn hơn 700KB! Vui lòng nén nhỏ file hoặc dán link Google Drive/OneDrive nhé.', 'warning');
         return;
       }
 
@@ -1140,7 +1285,7 @@
           try {
             const payload = { ...docObj };
             let strippedHeavy = false;
-            if (JSON.stringify(payload).length > 900000) {
+            if (JSON.stringify(payload).length > 1000000) {
               payload.dataUrl = null;
               strippedHeavy = true;
             }
@@ -1614,7 +1759,7 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
             for (const d of docs) {
               try {
                 const payload = { ...d, subjectId: s.id };
-                if (JSON.stringify(payload).length > 900000) payload.dataUrl = null;
+                if (JSON.stringify(payload).length > 1000000) payload.dataUrl = null;
                 await window.cloudSync.saveDoc(payload);
                 syncedDocs++;
               } catch (err) {
