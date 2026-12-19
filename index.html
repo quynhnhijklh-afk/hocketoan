@@ -2677,6 +2677,20 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
         scale: ses.scale,
         pct
       };
+      try {
+        const review = {
+          questions: ses.questions.map(q => ({
+            text: q.text || '',
+            options: (q.options || []).map(o => String(o == null ? '' : o)),
+            answer: typeof q.answer === 'number' ? q.answer : -1,
+            explanation: q.explanation || '',
+            source: q.source || ''
+          })),
+          answers: JSON.parse(JSON.stringify(ses.answers || {})),
+          flags: JSON.parse(JSON.stringify(ses.flags || {}))
+        };
+        if (JSON.stringify(review).length < 600000) histObj.review = review;
+      } catch (e) { console.warn('Không lưu được chi tiết bài làm', e); }
       appData.history.unshift(histObj);
       if (appData.history.length > 50) appData.history = appData.history.slice(0, 50);
       if (window.cloudSync && window.cloudSync.enabled) {
@@ -2833,6 +2847,26 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
       openHistoryModal();
     }
 
+    function reviewHistoryItem(id) {
+      const h = (appData.history || []).find(x => x.id === id);
+      if (!h || !h.review) { showToast('Bài này chưa lưu chi tiết để xem lại', 'error'); return; }
+      closeModal();
+      state.session = {
+        subjectId: h.subjectId,
+        title: h.title,
+        scale: h.scale,
+        questions: h.review.questions,
+        answers: h.review.answers || {},
+        flags: h.review.flags || {},
+        startedAt: h.startedAt,
+        endedAt: h.endedAt
+      };
+      state.reviewFilter = 'all';
+      state.view = 'quiz_review';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function openHistoryModal() {
       const list = appData.history || [];
       openModal(`
@@ -2851,6 +2885,9 @@ Giải thích: Bảng cân đối kế toán lập tại một thời điểm nh
                 <div class="flex items-center gap-2">
                   <span class="px-3 py-1 rounded-full bg-mint-50 border border-mint-200 text-mint-700 text-xs font-extrabold">${h.score}/${h.scale} (${h.pct}%)</span>
                   <span class="text-xs text-slate-500">${h.correct}/${h.total} câu đúng</span>
+                  ${h.review
+                    ? `<button onclick="reviewHistoryItem('${h.id}')" class="px-3 py-1 rounded-full bg-blush-500 hover:bg-blush-400 text-white text-xs font-bold transition">Xem lại</button>`
+                    : `<span class="text-[11px] text-slate-400 italic" title="Bài làm trước khi có tính năng xem lại">chưa lưu chi tiết</span>`}
                 </div>
               </div>
             `).join('')}
