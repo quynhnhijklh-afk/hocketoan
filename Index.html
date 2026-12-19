@@ -203,6 +203,37 @@
     /* Sidebar */
     #sidebar-nav button { border-radius: 18px; }
 
+    /* Nền động: hoa, tim, cà rốt rơi */
+    #fall-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .fall-item {
+      position: absolute; top: -40px; will-change: transform, top; filter: drop-shadow(0 2px 3px rgba(244,83,150,.25));
+      animation-name: fallDown, sway; animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: infinite, infinite; animation-direction: normal, alternate;
+    }
+    @keyframes fallDown { from { top: -40px; } to { top: 105vh; } }
+    @keyframes sway { from { transform: translateX(-18px) rotate(-18deg); } to { transform: translateX(18px) rotate(18deg); } }
+    body.has-yt-bg #fall-layer { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { #fall-layer { display: none !important; } }
+
+    /* Sticker file */
+    .doc-strip { position: absolute; left: 0; top: 14px; bottom: 14px; width: 5px; border-radius: 0 6px 6px 0; }
+    .doc-sticker {
+      position: relative; width: 62px; height: 62px; flex-shrink: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border: 3px solid #fff; transform: rotate(-4deg);
+      box-shadow: 0 10px 18px -8px rgba(244,83,150,.55), 0 0 0 1.5px #FFE3EE;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .doc-card:hover .doc-sticker { transform: rotate(4deg) scale(1.1); }
+    .doc-ext { font-size: 9px; font-weight: 900; letter-spacing: .08em; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.9); color: #7A5A70; }
+    .btn-mint {
+      display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, #3AB7A4, #279B8A); box-shadow: 0 8px 16px -10px rgba(58,183,164,.9);
+    }
+    .btn-mint:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-del { width: 36px; height: 36px; border-radius: 12px; background: #FFF0F6; border: 1.5px solid #FFDCEB; font-size: 14px; }
+    .btn-del:hover { background: #FFDCEB; transform: rotate(-8deg) scale(1.08); }
+    .doc-card .btn-soft { padding: 8px 14px; }
+
     /* Sticker tài liệu / đề */
     .doc-card {
       background: #fff; border: 1.5px solid #FFE3EE; border-radius: 22px;
@@ -1206,9 +1237,31 @@
     /* =====================================================================
        5. RENDER CHÍNH
     ===================================================================== */
+    function syncFalling() {
+      let layer = document.getElementById('fall-layer');
+      if (!layer) {
+        layer = document.createElement('div');
+        layer.id = 'fall-layer';
+        layer.setAttribute('aria-hidden', 'true');
+        const icons = ['🌸', '💗', '🥕', '🌷', '✨', '🎀', '🍓', '🐰', '🌸', '💖'];
+        const n = window.innerWidth < 640 ? 14 : 26;
+        for (let i = 0; i < n; i++) {
+          const el = document.createElement('span');
+          el.className = 'fall-item';
+          el.textContent = icons[i % icons.length];
+          const dur = 9 + Math.random() * 10;
+          el.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;font-size:${(14 + Math.random() * 18).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:${(-Math.random() * dur).toFixed(1)}s,${(-Math.random() * 4).toFixed(1)}s;opacity:${(0.45 + Math.random() * 0.45).toFixed(2)}`;
+          layer.appendChild(el);
+        }
+        document.body.insertBefore(layer, document.getElementById('yt-bg'));
+      }
+      layer.style.display = state.view === 'home' ? 'block' : 'none';
+    }
+
     function render(opts) {
       const soft = !!(opts && opts.soft);
       const keepY = window.scrollY;
+      syncFalling();
       renderSidebar();
       const app = document.getElementById('app');
       if (!soft) {
@@ -1437,28 +1490,35 @@
                   : 'bg-amber-50 text-amber-700 border-amber-200';
                 const icon = d.category === 'Slide bài giảng' ? '📊' : d.category === 'Bài tập' ? '📝' : '📒';
                 const iconBg = d.category === 'Slide bài giảng' ? 'from-sky-100 to-cyan-50' : d.category === 'Bài tập' ? 'from-blush-100 to-rose-50' : 'from-amber-100 to-yellow-50';
+                const rawExt = (d.name || '').includes('.') ? (d.name || '').split('.').pop() : '';
+                const ext = d.externalUrl ? 'LINK' : (rawExt && rawExt.length <= 5 ? rawExt.toUpperCase() : 'FILE');
+                const strip = d.category === 'Slide bài giảng' ? '#7DD3FC' : d.category === 'Bài tập' ? '#FF9EC2' : '#FCD34D';
                 return `
-                  <div class="doc-card py-3.5 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-start gap-3 min-w-0">
-                      <div class="doc-ico w-12 h-12 rounded-2xl bg-gradient-to-br ${iconBg} flex items-center justify-center text-2xl shrink-0">${icon}</div>
+                  <div class="doc-card relative overflow-hidden p-4 pl-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="doc-strip" style="background:${strip}"></span>
+                    <div class="flex items-center gap-4 min-w-0">
+                      <div class="doc-sticker bg-gradient-to-br ${iconBg}">
+                        <span class="text-[26px] leading-none">${icon}</span>
+                        <span class="doc-ext">${escapeHtml(ext)}</span>
+                      </div>
                       <div class="min-w-0">
-                        <div class="font-bold text-slate-800 text-sm truncate">${escapeHtml(d.name)}</div>
-                        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
-                          <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeColor}">${escapeHtml(d.category)}</span>
-                          ${d.author ? `<span class="text-mint-700 font-medium">👤 ${escapeHtml(d.author)}</span>` : ''}
-                          <span>📅 ${d.date}</span>
-                          <span>💾 ${d.size || (d.externalUrl ? 'Link chia sẻ' : '—')}</span>
+                        <div class="font-extrabold text-[#5C3A52] text-sm sm:text-[15px] truncate">${escapeHtml(d.name)}</div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                          <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badgeColor}">${escapeHtml(d.category)}</span>
+                          ${d.author ? `<span class="chip-stat chip-best">👤 ${escapeHtml(d.author)}</span>` : ''}
+                          <span class="chip-stat">📅 ${d.date}</span>
+                          <span class="chip-stat">💾 ${d.size || (d.externalUrl ? 'Link chia sẻ' : '—')}</span>
                         </div>
                       </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
                       ${d.externalUrl ? `
-                        <a href="${escapeHtml(d.externalUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 text-xs font-semibold transition">Mở link ↗</a>
+                        <a href="${escapeHtml(d.externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn-mint">Mở link ↗</a>
                       ` : `
-                        <button onclick="previewDoc('${s.id}', '${d.id}')" class="px-3 py-1.5 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 text-xs font-semibold transition">Xem trước</button>
-                        <button onclick="downloadDoc('${s.id}', '${d.id}')" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-semibold transition">Tải về</button>
+                        <button onclick="previewDoc('${s.id}', '${d.id}')" class="btn-mint">👁️ Xem trước</button>
+                        <button onclick="downloadDoc('${s.id}', '${d.id}')" class="btn-soft">⬇️ Tải về</button>
                       `}
-                      <button onclick="deleteDoc('${s.id}', '${d.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-semibold transition" title="Xóa tài liệu">🗑️</button>
+                      <button onclick="deleteDoc('${s.id}', '${d.id}')" class="btn-del" title="Xóa tài liệu">🗑️</button>
                     </div>
                   </div>
                 `;
