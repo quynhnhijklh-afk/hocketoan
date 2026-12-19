@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyBunny KT 🐰🌸 Góc học tập dễ thương</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFB8D6'/%3E%3Cstop offset='.5' stop-color='%23FFF0F5'/%3E%3Cstop offset='1' stop-color='%23D8F5EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='28' fill='url(%23g)'/%3E%3Ctext x='50' y='54' font-size='72' text-anchor='middle' dominant-baseline='central'%3E🐰%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Nunito"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFF9FB',
+              100: '#FFF0F5',
+              200: '#FFD6E7',
+            },
+            blush: {
+              50: '#FFF0F6',
+              100: '#FFDCEB',
+              200: '#FFB8D6',
+              400: '#FF75AD',
+              500: '#F45396',
+            },
+            mint: {
+              50: '#F2FBF9',
+              100: '#D8F5EE',
+              200: '#AEE9DC',
+              500: '#3AB7A4',
+              600: '#279B8A',
+              700: '#1A7A6C',
+            },
+            coral: {
+              400: '#FF8A80',
+              500: '#FF6B7B',
+              600: '#EB4D62',
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 28px -8px rgba(244, 83, 150, 0.16), 0 4px 12px -4px rgba(255, 184, 214, 0.35)',
+            card: '0 6px 22px -6px rgba(244, 83, 150, 0.10), 0 2px 6px -2px rgba(255, 184, 214, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFF9FB;
+      color: #4A3B47;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(620px 420px at 6% -4%, rgba(255,184,214,.55), transparent 62%),
+        radial-gradient(560px 440px at 98% 6%, rgba(174,233,220,.60), transparent 62%),
+        radial-gradient(640px 520px at 72% 104%, rgba(255,214,231,.60), transparent 62%),
+        radial-gradient(rgba(244,83,150,.08) 1.2px, transparent 1.2px) 0 0 / 26px 26px,
+        #FFF9FB;
+    }
+    .fade-in {
+      animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    @keyframes driftUp {
+      0% { transform: translateY(12px) rotate(0deg) scale(0.92); opacity: 0.45; }
+      50% { transform: translateY(-10px) rotate(8deg) scale(1.06); opacity: 0.85; }
+      100% { transform: translateY(12px) rotate(0deg) scale(0.92); opacity: 0.45; }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg) scale(1.08); }
+      75% { transform: rotate(6deg) scale(1.08); }
+    }
+    .bunny-float { animation: floaty 3.2s ease-in-out infinite; }
+    .bunny-drift { animation: driftUp 5.5s ease-in-out infinite; }
+    .bunny-card {
+      position: relative;
+      border-radius: 28px;
+      border: 2px solid #FFE3EE;
+      background: rgba(255, 255, 255, 0.94);
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .bunny-card:hover { border-color: #FFB8D6; }
+    .bunny-card:hover .bunny-avatar { animation: wiggle 0.55s ease-in-out; }
+    .bunny-avatar svg { width: 100%; height: 100%; display: block; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FFF0F5; }
+    ::-webkit-scrollbar-thumb { background: #FFB8D6; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF75AD; }
+
+    /* ============ GIAO DIỆN MỚI ============ */
+    button, a { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
+    button:not(:disabled):active { transform: scale(.97); }
+    input:focus, select:focus, textarea:focus { outline: none; }
+    ::selection { background: #FFD6E7; color: #5C3A52; }
+
+    /* Thẻ trắng kiểu kính mờ */
+    .bunny-card {
+      background: rgba(255,255,255,.80);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 14px 34px -14px rgba(244,83,150,.22);
+    }
+    .bunny-card:hover { border-color: rgba(255,184,214,.9); }
+    /* Header */
+    .app-header {
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,249,251,.78));
+      -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+      border-bottom: 1.5px solid rgba(255,214,231,.7);
+      box-shadow: 0 8px 28px -18px rgba(244,83,150,.45);
+    }
+
+    /* Hero trang chủ */
+    .hero {
+      position: relative; isolation: isolate;
+      background: linear-gradient(135deg, #FFD9EA 0%, #FFF3F8 46%, #D2F5EC 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 24px 60px -28px rgba(244,83,150,.45), 0 2px 0 rgba(255,255,255,.9) inset;
+    }
+    .hero-orb { position: absolute; border-radius: 999px; filter: blur(2px); z-index: -1; pointer-events: none; }
+    .hero-orb-1 { width: 260px; height: 260px; right: -70px; top: -90px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,184,214,.35) 60%, transparent 70%); }
+    .hero-orb-2 { width: 200px; height: 200px; left: -60px; bottom: -80px; background: radial-gradient(circle at 60% 40%, rgba(255,255,255,.9), rgba(174,233,220,.45) 60%, transparent 70%); }
+    .grad-text {
+      background: linear-gradient(95deg, #F45396 0%, #FF75AD 45%, #3AB7A4 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,.92); border: 1.5px solid #FFDCEB; color: #F45396; font-weight: 800; font-size: 12px;
+      box-shadow: 0 4px 12px -6px rgba(244,83,150,.4);
+    }
+    .cta-primary {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 18px; font-weight: 800; font-size: 14px; color: #fff;
+      background: linear-gradient(135deg, #FF75AD, #F45396);
+      box-shadow: 0 12px 24px -10px rgba(244,83,150,.75), 0 1px 0 rgba(255,255,255,.5) inset;
+    }
+    .cta-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -10px rgba(244,83,150,.85); }
+    .cta-ghost {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 18px; font-weight: 800; font-size: 14px; color: #1A7A6C;
+      background: rgba(255,255,255,.85); border: 1.5px solid #AEE9DC;
+    }
+    .cta-ghost:hover { background: #fff; transform: translateY(-2px); }
+    .stat-tile {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px;
+      background: rgba(255,255,255,.88); border: 1.5px solid #fff;
+      box-shadow: 0 10px 22px -14px rgba(244,83,150,.5);
+    }
+    .stat-ico { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+
+    /* Thẻ học phần */
+    .subject-card { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, border-color .2s ease; }
+    .subject-card:hover { transform: translateY(-6px); box-shadow: 0 28px 44px -20px rgba(244,83,150,.38); }
+    .subject-banner { position: relative; height: 88px; }
+    .subject-banner .deco { position: absolute; border-radius: 999px; background: rgba(255,255,255,.55); }
+    .subject-banner .deco-a { width: 90px; height: 90px; right: -20px; top: -34px; }
+    .subject-banner .deco-b { width: 46px; height: 46px; right: 64px; bottom: -14px; background: rgba(255,255,255,.4); }
+    .subject-avatar {
+      position: absolute; left: 20px; bottom: -30px; width: 68px; height: 68px; padding: 4px; border-radius: 22px;
+      background: #fff; border: 3px solid #fff; box-shadow: 0 10px 20px -10px rgba(244,83,150,.55);
+    }
+    .subject-badge {
+      position: absolute; right: 16px; top: 14px; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: .02em;
+      background: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.9);
+    }
+    .chip-stat {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; color: #7A5A70; background: #FFF6FA; border: 1px solid #FFE3EE;
+    }
+    .chip-best { background: #EFFBF8; border-color: #BFEFE3; color: #1A7A6C; }
+    .btn-soft { padding: 10px 12px; border-radius: 14px; font-size: 12px; font-weight: 800; color: #5C3A52; background: #fff; border: 1.5px solid #FFE3EE; }
+    .btn-soft:hover { background: #FFF0F6; border-color: #FFB8D6; }
+    .btn-pink {
+      padding: 10px 12px; border-radius: 14px; font-size: 12px; font-weight: 900; color: #fff;
+      background: linear-gradient(135deg, #FF75AD, #F45396); box-shadow: 0 10px 18px -10px rgba(244,83,150,.8);
+    }
+    .btn-pink:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+    /* Sidebar */
+    #sidebar-nav button { border-radius: 18px; }
+
+    /* Sticker tài liệu / đề */
+    .doc-card {
+      background: #fff; border: 1.5px solid #FFE3EE; border-radius: 22px;
+      box-shadow: 0 8px 20px -16px rgba(244,83,150,.5);
+      transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease, border-color .2s ease;
+    }
+    .doc-card:hover { transform: translateY(-3px); border-color: #FFB8D6; box-shadow: 0 18px 28px -16px rgba(244,83,150,.45); }
+    .doc-card-mint { background: linear-gradient(135deg, #F2FBF9, #fff); border-color: #BFEFE3; }
+    .doc-card-mint:hover { border-color: #3AB7A4; }
+    .doc-ico { box-shadow: 0 6px 12px -8px rgba(0,0,0,.35), 0 0 0 3px #fff inset; }
+
+    /* Màn hình đăng nhập */
+    #login-gate {
+      background:
+        radial-gradient(520px 380px at 15% 10%, rgba(255,184,214,.6), transparent 60%),
+        radial-gradient(520px 380px at 90% 90%, rgba(174,233,220,.65), transparent 60%),
+        rgba(255,249,251,.96) !important;
+    }
+
+    /* Nút nhạc */
+    #music-fab { box-shadow: 0 14px 28px -12px rgba(244,83,150,.7); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"></div>
+
+  <!-- Google Login Gate -->
+  <div id="login-gate" class="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-cream-50/95 backdrop-blur-sm">
+    <div class="bunny-card max-w-sm w-full p-7 text-center shadow-soft">
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-blush-200 via-cream-100 to-mint-100 border-2 border-white flex items-center justify-center text-5xl shadow-soft bunny-float">🐰</div>
+      <h1 class="mt-4 text-xl font-extrabold text-slate-800">StudyBunny KT</h1>
+      <p class="mt-1 text-sm text-slate-500 leading-relaxed">Đăng nhập bằng Google để lưu lịch sử làm bài của riêng bạn, mở ở máy nào cũng thấy nhé! 🌸</p>
+      <div id="login-loading" class="mt-6 text-sm font-bold text-blush-400 flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Đang kiểm tra đăng nhập...
+      </div>
+      <div id="login-actions" class="mt-6 hidden">
+        <button id="google-login-btn" type="button" onclick="window.signInWithGoogle()" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-2xl bg-white hover:bg-cream-50 border-2 border-cream-200 hover:border-blush-200 text-slate-700 font-bold text-sm shadow-card transition">
+          <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Đăng nhập bằng Google</span>
+        </button>
+      </div>
+      <div id="login-error" class="mt-4 text-xs font-semibold text-coral-600 leading-relaxed hidden"></div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="app-header sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-menu-btn" type="button" title="Ẩn/hiện mục lục" class="p-2 rounded-xl bg-mint-50 text-mint-700 hover:bg-mint-100 transition" aria-label="Ẩn/hiện mục lục">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button onclick="navigateHome()" class="flex items-center gap-2.5 text-left group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blush-200 via-cream-100 to-mint-100 border-2 border-white flex items-center justify-center text-2xl shadow-soft group-hover:scale-110 group-hover:rotate-6 transition">
+            🐰
+          </div>
+          <div class="leading-tight">
+            <div class="font-black text-blush-500 text-base sm:text-lg tracking-tight flex items-center gap-1">
+              StudyBunny <span class="text-mint-600">KT</span> <span class="text-sm">🎀</span>
+            </div>
+            <div class="text-[11px] text-slate-500 font-semibold hidden sm:block">Góc học tập thỏ hồng Kế toán - Kiểm toán</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div id="user-chip" class="hidden items-center gap-2 pl-1 pr-2 py-1 rounded-full bg-white border border-cream-200 shadow-sm">
+          <img id="user-avatar" alt="" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full bg-cream-100 object-cover" />
+          <span id="user-name" class="hidden sm:inline max-w-[110px] truncate text-xs font-bold text-slate-700"></span>
+          <button type="button" onclick="window.signOutGoogle()" class="text-[11px] font-bold text-blush-500 hover:underline" title="Đăng xuất">Đăng xuất</button>
+        </div>
+        <button type="button" id="sync-status-badge" onclick="window.cloudSyncStatus === 'online' ? syncAllToCloud() : openOfflineSyncModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-slate-600 text-xs font-bold border border-cream-200 transition cursor-pointer hover:opacity-90" title="Bấm để xem trạng thái hoặc hướng dẫn bật đồng bộ Online">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>Đang kết nối...</span>
+        </button>
+        <button onclick="syncAllToCloud()" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-mint-500 to-mint-600 hover:from-mint-600 hover:to-mint-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-mint-500/30 transition" title="Đẩy toàn bộ đề & tài liệu của bạn lên kho dùng chung">
+          <span id="sync-status-dot" class="md:hidden w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          <span>☁️</span>
+          <span class="hidden sm:inline">Đồng bộ</span>
+        </button>
+        <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-100 hover:bg-blush-50 text-slate-700 hover:text-blush-500 text-xs sm:text-sm font-semibold border border-cream-200 transition">
+          <span>📜</span>
+          <span class="hidden sm:inline">Lịch sử</span>
+        </button>
+        <button onclick="navigateGoogleAI()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-600 text-xs sm:text-sm font-semibold border border-blush-200 transition" title="Mở Google AI">
+          <span>✨</span>
+          <span class="hidden sm:inline">Google AI</span>
+        </button>
+        <button onclick="navigateHome()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 text-xs sm:text-sm font-semibold border border-mint-200 transition">
+          <span>🏠</span>
+          <span class="hidden sm:inline">Trang chủ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex gap-6 relative">
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/30 z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Quick Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-20 left-0 z-50 lg:z-10 h-full lg:h-[calc(100vh-6.5rem)] w-72 shrink-0 bg-white/90 lg:bg-white/70 backdrop-blur-xl border-r-2 lg:border-2 border-white lg:rounded-[30px] p-4 shadow-soft flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="flex items-center justify-between mb-3 lg:hidden">
+        <span class="font-extrabold text-blush-500">🐰 Danh sách học phần</span>
+        <button onclick="toggleSidebar(false)" class="p-1.5 rounded-full bg-blush-50 text-blush-500">✕</button>
+      </div>
+      <div class="text-xs font-extrabold uppercase tracking-wider text-blush-400 px-2 mb-2 flex items-center gap-1.5">
+        <span>🐾</span> 7 Học phần của bạn
+      </div>
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></nav>
+      <div class="mt-4 pt-3 border-t-2 border-dashed border-cream-200">
+        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-blush-50 via-cream-50 to-mint-50 border-2 border-cream-200 text-xs text-slate-600 leading-relaxed">
+          <div class="font-extrabold text-blush-500 mb-1 flex items-center gap-1">☁️ Đồng bộ cùng nhau</div>
+          Bấm nút <b>☁️ Đồng bộ</b> sau khi thêm đề hoặc tài liệu để cả nhóm cùng thấy ngay nhé! 🥕
+        </div>
+      </div>
+    </aside>
+
+    <!-- Dynamic App Container -->
+    <main id="app" class="flex-1 min-w-0 fade-in"></main>
+  </div>
+
+  <!-- YouTube Background Layer (nằm sau toàn bộ nội dung) -->
+  <div id="yt-bg" aria-hidden="true">
+    <div id="yt-player"></div>
+    <div id="yt-bg-overlay"></div>
+  </div>
+
+  <!-- YouTube Music Player -->
+  <div id="music-widget" class="fixed bottom-4 right-4 z-[70] flex flex-col items-end gap-2">
+    <div id="music-panel" class="music-collapsed w-[min(92vw,20rem)] bg-white rounded-3xl shadow-2xl border border-cream-200 p-3">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-slate-800">🎵 Nhạc học bài</h3>
+        <button type="button" id="music-close" class="p-1 rounded-lg hover:bg-cream-100 text-slate-500 text-sm" title="Thu nhỏ (nhạc vẫn phát)">✕</button>
+      </div>
+      <div id="yt-slot" class="hidden aspect-video rounded-2xl bg-slate-900/90 mb-2.5"></div>
+      <div class="flex gap-2 mt-2.5">
+        <input id="yt-url" type="text" placeholder="Dán link YouTube / playlist..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-mint-200" />
+        <button type="button" id="yt-load" class="px-3 py-2 rounded-xl bg-mint-100 hover:bg-mint-200 text-mint-700 text-xs font-bold whitespace-nowrap">▶ Phát</button>
+      </div>
+      <div class="flex items-center gap-2 mt-2.5">
+        <button type="button" id="yt-prev" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-sm" title="Bài trước">⏮</button>
+        <button type="button" id="yt-toggle" class="w-9 h-9 rounded-full bg-blush-400 hover:bg-blush-500 text-white text-base" title="Phát/Tạm dừng">▶</button>
+        <button type="button" id="yt-next" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-sm" title="Bài sau">⏭</button>
+        <span class="text-sm" title="Âm lượng">🔊</span>
+        <input id="yt-vol" type="range" min="0" max="100" value="60" class="flex-1 min-w-0 accent-pink-400" />
+      </div>
+      <div class="flex items-center gap-2 mt-2.5">
+        <button type="button" id="yt-back" class="px-2 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-[11px] font-bold text-slate-600" title="Lùi 10 giây">-10s</button>
+        <input id="yt-seek" type="range" min="0" max="1000" value="0" class="flex-1 min-w-0 accent-pink-400" title="Kéo để tua video" />
+        <button type="button" id="yt-fwd" class="px-2 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-[11px] font-bold text-slate-600" title="Tua tới 10 giây">+10s</button>
+      </div>
+      <div id="yt-time" class="text-[11px] font-semibold text-slate-400 text-center mt-0.5">0:00 / 0:00</div>
+      <div class="flex items-center gap-4 mt-2">
+        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer">
+          <input id="yt-loop" type="checkbox" checked class="accent-pink-400" /> Lặp lại
+        </label>
+        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer">
+          <input id="yt-bg-on" type="checkbox" checked class="accent-pink-400" /> Video làm nền
+        </label>
+      </div>
+      <div class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-slate-500">
+        <span title="Độ phủ màu sáng lên video (kéo cao cho dễ đọc chữ)">🌫️ Độ phủ</span>
+        <input id="yt-overlay" type="range" min="0" max="85" value="40" class="flex-1 min-w-0 accent-pink-400" />
+      </div>
+      <button type="button" id="yt-stop" class="w-full mt-2.5 px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-600 text-xs font-bold">⏹ Tắt nhạc &amp; trả lại nền thường</button>
+      <div id="yt-msg" class="text-[11px] font-semibold text-coral-600 mt-1.5 hidden"></div>
+    </div>
+    <button type="button" id="music-fab" class="w-12 h-12 rounded-full bg-gradient-to-br from-blush-200 to-mint-100 border-2 border-white shadow-soft text-xl hover:scale-105 transition" title="Nhạc học bài">🎵</button>
+  </div>
+  <style>
+    .music-collapsed { position: absolute; right: 0; bottom: 0; visibility: hidden; height: 0; padding: 0 !important; border: 0 !important; overflow: hidden; }
+    #yt-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s ease; background: #FFF9FB; }
+    #yt-bg.on { opacity: 1; visibility: visible; }
+    #yt-bg iframe, #yt-bg #yt-player { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); border: 0; pointer-events: none; }
+    #yt-bg-overlay { position: absolute; inset: 0; background: #FFF9FB; opacity: .4; }
+    #yt-bg.mini { z-index: 71; border-radius: 1rem; background: #0f172a; pointer-events: auto; }
+    #yt-bg.mini iframe, #yt-bg.mini #yt-player { top: 0; left: 0; transform: none; width: 100%; height: 100%; pointer-events: auto; }
+    #yt-bg.mini #yt-bg-overlay { display: none; }
+    body.has-yt-bg .bunny-card { background: rgba(255,255,255,.84); }
+    body.has-yt-bg footer { background: rgba(255,255,255,.8); }
+    .music-playing { animation: musicPulse 1.6s ease-in-out infinite; }
+    @keyframes musicPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,114,182,.45); } 50% { box-shadow: 0 0 0 9px rgba(244,114,182,0); } }
+  </style>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const LS = 'yt_music_state';
+      let player = null, apiCb = null, isList = false, started = false;
+
+      const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
+      const save = (o) => { try { localStorage.setItem(LS, JSON.stringify({ ...load(), ...o })); } catch (e) {} };
+      const msg = (t) => { const el = $('yt-msg'); el.textContent = t || ''; el.classList.toggle('hidden', !t); };
+
+      function parse(url) {
+        url = (url || '').trim();
+        if (!url) return null;
+        let vid = null, list = null;
+        try {
+          const u = new URL(/^https?:\/\//i.test(url) ? url : 'https://' + url);
+          const h = u.hostname.replace(/^(www|m|music)\./, '');
+          if (!(h === 'youtube.com' || h === 'youtu.be' || h === 'youtube-nocookie.com')) return null;
+          list = u.searchParams.get('list');
+          if (h === 'youtu.be') vid = u.pathname.slice(1).split('/')[0];
+          else if (u.pathname === '/watch') vid = u.searchParams.get('v');
+          else { const m = u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/); if (m) vid = m[1]; }
+        } catch (e) { return null; }
+        if (vid && !/^[\w-]{11}$/.test(vid)) vid = null;
+        if (list && !/^[\w-]+$/.test(list)) list = null;
+        if (list && list.startsWith('RD')) list = null; // mix tự động không phát được qua embed
+        if (!vid && !list) return null;
+        return { vid, list };
+      }
+
+      function ensureApi(cb) {
+        if (window.YT && window.YT.Player) { cb(); return; }
+        apiCb = cb;
+        if (!$('yt-api')) {
+          window.onYouTubeIframeAPIReady = () => { if (apiCb) apiCb(); };
+          const sc = document.createElement('script');
+          sc.id = 'yt-api';
+          sc.src = 'https://www.youtube.com/iframe_api';
+          sc.onerror = () => msg('Không tải được YouTube. Kiểm tra mạng / AdBlock nhé.');
+          document.head.appendChild(sc);
+        }
+      }
+
+      // Khi tắt "Video làm nền" và mở bảng 🎵, video hiện nhỏ ngay trong bảng
+      function layout() {
+        const bg = $('yt-bg'), slot = $('yt-slot');
+        const panelOpen = !$('music-panel').classList.contains('music-collapsed');
+        const mini = started && !$('yt-bg-on').checked && panelOpen;
+        slot.classList.toggle('hidden', !mini);
+        bg.classList.toggle('mini', mini);
+        if (mini) {
+          const r = slot.getBoundingClientRect();
+          Object.assign(bg.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto', inset: 'auto' });
+          bg.style.top = r.top + 'px'; bg.style.left = r.left + 'px';
+        } else {
+          bg.style.top = bg.style.left = bg.style.width = bg.style.height = bg.style.right = bg.style.bottom = '';
+          bg.style.inset = '';
+        }
+        return mini;
+      }
+      function applyBg() {
+        const full = started && $('yt-bg-on').checked;
+        const mini = layout();
+        $('yt-bg').classList.toggle('on', full || mini);
+        document.body.classList.toggle('has-yt-bg', full);
+      }
+      function applyOverlay() { $('yt-bg-overlay').style.opacity = (parseInt($('yt-overlay').value, 10) / 100).toString(); }
+      function stopAll() {
+        if (player && player.stopVideo) { try { player.stopVideo(); } catch (e) {} }
+        started = false;
+        setPlaying(false);
+        applyBg();
+      }
+
+      function setPlaying(on) {
+        $('yt-toggle').textContent = on ? '⏸' : '▶';
+        $('music-fab').classList.toggle('music-playing', on);
+      }
+
+      function onState(e) {
+        const S = window.YT.PlayerState;
+        if (e.data === S.PLAYING) setPlaying(true);
+        else if (e.data === S.PAUSED) setPlaying(false);
+        else if (e.data === S.ENDED) {
+          setPlaying(false);
+          if (!isList && $('yt-loop').checked) { player.seekTo(0); player.playVideo(); }
+        }
+      }
+      function onError(e) {
+        const c = e.data;
+        if (c === 101 || c === 150) msg('Video này không cho phát nhúng, thử video khác nhé!');
+        else if (c === 100) msg('Không tìm thấy video (bị xóa hoặc riêng tư).');
+        else msg('Link YouTube lỗi, thử link khác nhé!');
+        setPlaying(false);
+      }
+
+      function start() {
+        const p = parse($('yt-url').value);
+        if (!p) { msg('Link YouTube không hợp lệ.'); return; }
+        msg('');
+        save({ url: $('yt-url').value.trim() });
+        isList = !!p.list;
+        started = true;
+        applyBg();
+        ensureApi(() => {
+          const vol = parseInt($('yt-vol').value, 10);
+          if (!player) {
+            const vars = { playsinline: 1, rel: 0, autoplay: 1, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, iv_load_policy: 3 };
+            if (p.list) { vars.listType = 'playlist'; vars.list = p.list; }
+            player = new window.YT.Player('yt-player', {
+              width: '100%', height: '100%',
+              videoId: p.list ? undefined : p.vid,
+              playerVars: vars,
+              events: {
+                onReady: (ev) => { ev.target.setVolume(vol); if (p.list) ev.target.setLoop($('yt-loop').checked); ev.target.playVideo(); },
+                onStateChange: onState,
+                onError: onError
+              }
+            });
+          } else {
+            if (p.list) { player.loadPlaylist({ listType: 'playlist', list: p.list }); player.setLoop($('yt-loop').checked); }
+            else player.loadVideoById(p.vid);
+            player.setVolume(vol);
+          }
+        });
+      }
+
+      const st = load();
+      if (st.url) $('yt-url').value = st.url;
+      if (typeof st.vol === 'number') $('yt-vol').value = st.vol;
+      if (typeof st.loop === 'boolean') $('yt-loop').checked = st.loop;
+      if (typeof st.bg === 'boolean') $('yt-bg-on').checked = st.bg;
+      if (typeof st.overlay === 'number') $('yt-overlay').value = st.overlay;
+      applyOverlay();
+
+      $('music-fab').addEventListener('click', () => { $('music-panel').classList.toggle('music-collapsed'); applyBg(); });
+      $('music-close').addEventListener('click', () => { $('music-panel').classList.add('music-collapsed'); applyBg(); });
+      window.addEventListener('resize', applyBg);
+
+      /* Thanh tua video */
+      const fmt = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+      let dragging = false;
+      setInterval(() => {
+        if (!player || !player.getDuration || dragging) return;
+        const d = player.getDuration() || 0, c = player.getCurrentTime() || 0;
+        $('yt-seek').value = d ? Math.round(c / d * 1000) : 0;
+        $('yt-time').textContent = fmt(c) + ' / ' + fmt(d);
+      }, 500);
+      $('yt-seek').addEventListener('input', () => {
+        dragging = true;
+        const d = player && player.getDuration ? player.getDuration() : 0;
+        $('yt-time').textContent = fmt($('yt-seek').value / 1000 * d) + ' / ' + fmt(d);
+      });
+      $('yt-seek').addEventListener('change', () => {
+        if (player && player.seekTo) { const d = player.getDuration() || 0; player.seekTo($('yt-seek').value / 1000 * d, true); }
+        dragging = false;
+      });
+      $('yt-back').addEventListener('click', () => { if (player && player.seekTo) player.seekTo(Math.max(0, player.getCurrentTime() - 10), true); });
+      $('yt-fwd').addEventListener('click', () => { if (player && player.seekTo) player.seekTo(player.getCurrentTime() + 10, true); });
+      $('yt-load').addEventListener('click', start);
+      $('yt-stop').addEventListener('click', () => { stopAll(); });
+      $('yt-bg-on').addEventListener('change', (e) => { save({ bg: e.target.checked }); applyBg(); });
+      $('yt-overlay').addEventListener('input', (e) => { save({ overlay: parseInt(e.target.value, 10) }); applyOverlay(); });
+      $('yt-url').addEventListener('input', (e) => { if (!e.target.value.trim()) stopAll(); });
+      $('yt-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
+      $('yt-toggle').addEventListener('click', () => {
+        if (!player || !player.getPlayerState) { start(); return; }
+        player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+      });
+      $('yt-prev').addEventListener('click', () => { if (player && isList) player.previousVideo(); else if (player) player.seekTo(0); });
+      $('yt-next').addEventListener('click', () => { if (player && isList) player.nextVideo(); });
+      $('yt-vol').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (player && player.setVolume) player.setVolume(v); save({ vol: v }); });
+      $('yt-loop').addEventListener('change', (e) => { save({ loop: e.target.checked }); if (player && isList && player.setLoop) player.setLoop(e.target.checked); });
+    })();
+  </script>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-5 border-t-2 border-cream-200 bg-white/70 text-center text-xs font-semibold text-blush-400">
+    Chăm học như thỏ nhỏ StudyBunny 🐰💗 · Chúc bạn thi thật tốt nha!
+  </footer>
+
+  <!-- Firebase Cloud Sync Module -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      initializeFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =====================================================================
+    // ⚙️ CHỖ DÁN MÃ KẾT NỐI ĐỂ BẬT CHỮ XANH "ĐỒNG BỘ CHUNG • ONLINE"
+    // Khi bạn tải file index.html về tự tạo web (GitHub Pages / Netlify / Vercel...),
+    // hãy dán các giá trị firebaseConfig của bạn vào giữa cặp { ... } bên dưới.
+    // =====================================================================
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDnwbDiKAnPus3enTfpcDTDgz-kO1VSZkM",
+      authDomain: "studybunny2-f9da0.firebaseapp.com",
+      projectId: "studybunny2-f9da0",
+      storageBucket: "studybunny2-f9da0.firebasestorage.app",
+      messagingSenderId: "111823335685",
+      appId: "1:111823335685:web:dd0dddb958e126740c476c"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'studybunny-kt-default';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+      } else if (
+        MANUAL_FIREBASE_CONFIG &&
+        MANUAL_FIREBASE_CONFIG.apiKey.trim() &&
+        MANUAL_FIREBASE_CONFIG.projectId.trim()
+      ) {
+        firebaseConfig = MANUAL_FIREBASE_CONFIG;
+      } else {
+        // Cấu hình dán qua giao diện web (lưu trong trình duyệt)
+        const saved = JSON.parse(localStorage.getItem('studybunny_firebase_config') || 'null');
+        if (saved && saved.apiKey && saved.projectId) firebaseConfig = saved;
+      }
+    } catch (e) {
+      firebaseConfig = null;
+    }
+
+    window.cloudSyncStatus = 'connecting';
+    window.cloudSyncError = '';
+
+    function formatSyncError(err) {
+      const code = (err && err.code) ? String(err.code) : '';
+      const msg = (err && err.message) ? String(err.message) : '';
+      if (code.includes('configuration-not-found') || code.includes('operation-not-allowed')) {
+        return 'Bạn chưa bật đăng nhập Google trong Authentication → Sign-in method.';
+      }
+      if (code.includes('permission-denied')) {
+        return 'Kho dữ liệu đang chặn quyền đọc/ghi. Hãy mở mục Rules và dán lại đoạn Rules mới (xem hướng dẫn kèm theo).';
+      }
+      if (code.includes('api-key-not-valid') || code.includes('invalid-api-key')) {
+        return 'Mã apiKey dán vào chưa đúng. Hãy kiểm tra lại mục MANUAL_FIREBASE_CONFIG trong file index.html.';
+      }
+      if (code.includes('unauthorized-domain')) {
+        return 'Tên miền web chưa được thêm vào mục Authentication → Settings → Authorized domains.';
+      }
+      if (window.location.protocol === 'file:') {
+        return 'Bạn đang mở file trực tiếp trên máy (file://). Hãy đưa file lên Netlify / Vercel / GitHub Pages (https://) để kết nối Online nhé!';
+      }
+      return msg || 'Không kết nối được tới máy chủ đồng bộ.';
+    }
+
+    function updateSyncBadge(status, text) {
+      window.cloudSyncStatus = status;
+      const el = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      if (el) {
+        if (status === 'online') {
+          el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-50 text-mint-700 text-xs font-bold border border-mint-200 transition cursor-pointer hover:opacity-90';
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${text || 'Đồng bộ chung • Online'}</span>`;
+        } else if (status === 'offline') {
+          el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush-50 text-blush-500 text-xs font-bold border border-blush-200 transition cursor-pointer hover:opacity-90';
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${text || 'Chế độ cục bộ'}</span>`;
+        } else {
+          el.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-slate-600 text-xs font-bold border border-cream-200 transition cursor-pointer hover:opacity-90';
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>${text || 'Đang kết nối...'}</span>`;
+        }
+      }
+      if (dot) {
+        if (status === 'online') dot.className = 'md:hidden w-2 h-2 rounded-full bg-emerald-300';
+        else if (status === 'offline') dot.className = 'md:hidden w-2 h-2 rounded-full bg-rose-300';
+        else dot.className = 'md:hidden w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+      }
+    }
+
+    async function initCloudSync() {
+      updateSyncBadge('connecting', 'Đang kết nối...');
+      showGate({ loading: true });
+      window.cloudSyncError = '';
+      if (!firebaseConfig) {
+        if (window.location.protocol === 'file:') {
+          window.cloudSyncError = 'Bạn đang mở file trực tiếp trên máy (file://) và chưa dán mã kết nối vào MANUAL_FIREBASE_CONFIG. Hãy dán mã rồi đưa web lên Netlify / GitHub Pages / Vercel nhé!';
+        } else {
+          window.cloudSyncError = 'File index.html chưa có mã kết nối kho dữ liệu chung. Hãy dán thông số vào mục MANUAL_FIREBASE_CONFIG trong file code để hiện chữ xanh Online nhé!';
+        }
+        updateSyncBadge('offline', 'Chế độ cục bộ');
+        showGate({ error: window.cloudSyncError });
+        return false;
+      }
+      try {
+        if (!fbApp) {
+          fbApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+          fbAuth = getAuth(fbApp);
+          // Ép dùng long-polling để tránh bị treo khi mạng/trình duyệt chặn WebChannel
+          fbDb = initializeFirestore(fbApp, { experimentalForceLongPolling: true, useFetchStreams: false });
+          onAuthStateChanged(fbAuth, handleAuthChange);
+        }
+        return true;
+      } catch (err) {
+        console.error('Không thể khởi tạo đồng bộ đám mây:', err);
+        window.cloudSyncError = formatSyncError(err);
+        updateSyncBadge('offline', 'Chế độ cục bộ');
+        showGate({ error: window.cloudSyncError });
+        return false;
+      }
+    }
+
+    /* ---------- Đăng nhập Google ---------- */
+    let fbApp = null, fbAuth = null, fbDb = null;
+    let unsubscribers = [];
+    const withTimeout = (p, ms = 15000) => Promise.race([
+      p,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian chờ (15s). Kiểm tra Rules đã Publish chưa, hoặc tắt AdBlock/VPN rồi thử lại.')), ms))
+    ]);
+
+    function showGate({ loading = false, error = '' } = {}) {
+      const gate = document.getElementById('login-gate');
+      if (!gate) return;
+      gate.classList.remove('hidden');
+      gate.classList.add('flex');
+      document.getElementById('login-loading').classList.toggle('hidden', !loading);
+      document.getElementById('login-actions').classList.toggle('hidden', loading);
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = error || '';
+      errEl.classList.toggle('hidden', !error);
+    }
+    function hideGate() {
+      const gate = document.getElementById('login-gate');
+      if (!gate) return;
+      gate.classList.add('hidden');
+      gate.classList.remove('flex');
+    }
+    function updateUserChip(user) {
+      const chip = document.getElementById('user-chip');
+      if (!chip) return;
+      if (!user) { chip.classList.add('hidden'); chip.classList.remove('flex'); return; }
+      document.getElementById('user-avatar').src = user.photoURL || '';
+      document.getElementById('user-name').textContent = user.displayName || user.email || '';
+      chip.classList.remove('hidden'); chip.classList.add('flex');
+    }
+    function stopListeners() {
+      unsubscribers.forEach(fn => { try { fn(); } catch (e) {} });
+      unsubscribers = [];
+    }
+
+    function startSync(user) {
+      const pub = (name) => collection(fbDb, 'artifacts', appId, 'public', 'data', name);
+      const histCol = () => collection(fbDb, 'artifacts', appId, 'users', user.uid, 'history');
+
+      window.cloudSync = {
+        enabled: true,
+        uid: user.uid,
+        async saveDoc(docObj) {
+          await withTimeout(setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_docs', docObj.id), docObj));
+        },
+        async removeDoc(docId) {
+          await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_docs', docId));
+        },
+        async saveQuiz(quizObj) {
+          await withTimeout(setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_quizzes', quizObj.id), quizObj));
+        },
+        async removeQuiz(quizId) {
+          await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'shared_quizzes', quizId));
+        },
+        // Lịch sử làm bài: lưu RIÊNG theo từng tài khoản Google
+        async saveHistory(histObj) {
+          await withTimeout(setDoc(doc(histCol(), histObj.id), histObj));
+        },
+        async clearHistory() {
+          const snap = await getDocs(histCol());
+          await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+        }
+      };
+
+      const listen = (ref, handler, label, isHistory) => {
+        unsubscribers.push(onSnapshot(
+          ref,
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach(d => items.push({ ...d.data(), id: d.id }));
+            handler(items);
+          },
+          (err) => {
+            console.error('Lỗi đồng bộ ' + label + ':', err);
+            if (!isHistory) {
+              window.cloudSyncError = formatSyncError(err);
+              updateSyncBadge('offline', 'Lỗi đồng bộ');
+            }
+          }
+        ));
+      };
+
+      listen(pub('shared_docs'), items => { if (typeof window.onCloudDocsUpdate === 'function') window.onCloudDocsUpdate(items); }, 'tài liệu');
+      listen(pub('shared_quizzes'), items => { if (typeof window.onCloudQuizzesUpdate === 'function') window.onCloudQuizzesUpdate(items); }, 'đề thi');
+      listen(histCol(), items => { if (typeof window.onCloudHistoryUpdate === 'function') window.onCloudHistoryUpdate(items); }, 'lịch sử', true);
+
+      updateSyncBadge('online', 'Đồng bộ chung • Online');
+    }
+
+    async function handleAuthChange(user) {
+      stopListeners();
+      // Bỏ phiên ẩn danh cũ (nếu có) để bắt buộc đăng nhập Google
+      if (user && user.isAnonymous) {
+        try { await signOut(fbAuth); } catch (e) {}
+        return;
+      }
+      if (!user) {
+        window.cloudSync = null;
+        if (typeof window.onCloudHistoryUpdate === 'function') window.onCloudHistoryUpdate([]);
+        updateUserChip(null);
+        updateSyncBadge('offline', 'Chưa đăng nhập');
+        showGate();
+        return;
+      }
+      updateUserChip(user);
+      hideGate();
+      startSync(user);
+    }
+
+    window.signInWithGoogle = async () => {
+      if (!fbAuth) { await window.retryCloudSync(); }
+      if (!fbAuth) return;
+      const btn = document.getElementById('google-login-btn');
+      if (btn) btn.disabled = true;
+      showGate({ loading: true });
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(fbAuth, provider);
+      } catch (err) {
+        const code = (err && err.code) || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try { await signInWithRedirect(fbAuth, provider); return; } catch (e2) { err = e2; }
+        }
+        let msg = formatSyncError(err);
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') msg = 'Bạn đã đóng cửa sổ đăng nhập. Bấm lại để đăng nhập nhé!';
+        else if (code === 'auth/operation-not-allowed') msg = 'Chưa bật phương thức đăng nhập Google trong Firebase → Authentication → Sign-in method.';
+        else if (code === 'auth/unauthorized-domain') msg = 'Tên miền web chưa được thêm vào Firebase → Authentication → Settings → Authorized domains.';
+        showGate({ error: msg });
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    window.signOutGoogle = async () => {
+      if (!fbAuth) return;
+      try { await signOut(fbAuth); } catch (e) { console.error(e); }
+    };
+
+    window.retryCloudSync = () => {
+      window.cloudSyncReadyPromise = initCloudSync();
+      return window.cloudSyncReadyPromise;
+    };
+    window.cloudSyncReadyPromise = initCloudSync();
+  </script>
+
+  <script>
+    /* =====================================================================
+       1. DỮ LIỆU KHỞI TẠO (7 HỌC PHẦN + ICON THỎ BUNNY + ĐỀ MẪU)
+    ===================================================================== */
+    function makeBunnySvg({ ear = '#FFD6E7', cheek = '#FF9EC2', acc = '' }) {
+      return `
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="22" cy="18" rx="6.5" ry="13.5" transform="rotate(-12 22 18)" fill="#FFFFFF" stroke="#EBC3D4" stroke-width="2.2"/>
+          <ellipse cx="22" cy="18" rx="3.2" ry="8.5" transform="rotate(-12 22 18)" fill="${ear}"/>
+          <ellipse cx="42" cy="18" rx="6.5" ry="13.5" transform="rotate(12 42 18)" fill="#FFFFFF" stroke="#EBC3D4" stroke-width="2.2"/>
+          <ellipse cx="42" cy="18" rx="3.2" ry="8.5" transform="rotate(12 42 18)" fill="${ear}"/>
+          <ellipse cx="32" cy="39" rx="20" ry="17" fill="#FFFFFF" stroke="#EBC3D4" stroke-width="2.2"/>
+          <ellipse cx="21" cy="43" rx="4" ry="2.6" fill="${cheek}" opacity="0.65"/>
+          <ellipse cx="43" cy="43" rx="4" ry="2.6" fill="${cheek}" opacity="0.65"/>
+          <circle cx="24.5" cy="38" r="2.6" fill="#5C3A52"/>
+          <circle cx="25.3" cy="37" r="0.9" fill="#FFFFFF"/>
+          <circle cx="39.5" cy="38" r="2.6" fill="#5C3A52"/>
+          <circle cx="40.3" cy="37" r="0.9" fill="#FFFFFF"/>
+          <ellipse cx="32" cy="41.5" rx="2.1" ry="1.4" fill="#FF8BB3"/>
+          <path d="M29.2 44.2C30.4 45.6 31.4 45.6 32 44.5C32.6 45.6 33.6 45.6 34.8 44.2" stroke="#5C3A52" stroke-width="1.8" stroke-linecap="round"/>
+          ${acc}
+        </svg>
+      `;
+    }
+
+    const SUBJECT_META = [
+      {
+        id: 'ktqt', name: 'Kế toán quản trị',
+        icon: makeBunnySvg({ ear: '#FFC4DC', cheek: '#FF8BB3', acc: '<path d="M26 24C29 21 31 24 32 25C33 24 35 21 38 24C36 27 33 27 32 26C31 27 28 27 26 24Z" fill="#FF6B9D"/><circle cx="32" cy="25.5" r="2" fill="#FFE0EC"/>' }),
+        badge: 'KTQT', color: 'from-pink-100 to-rose-50', accent: 'text-rose-600', desc: 'Chi phí, dự toán, phân tích CVP và ra quyết định ngắn hạn.'
+      },
+      {
+        id: 'htttkt', name: 'Hệ thống thông tin kế toán',
+        icon: makeBunnySvg({ ear: '#CBEBFF', cheek: '#FFB0CE', acc: '<circle cx="24.5" cy="38" r="5.5" stroke="#5BA8D6" stroke-width="1.8"/><circle cx="39.5" cy="38" r="5.5" stroke="#5BA8D6" stroke-width="1.8"/><path d="M30 38H34" stroke="#5BA8D6" stroke-width="1.8"/>' }),
+        badge: 'AIS', color: 'from-sky-100 to-cyan-50', accent: 'text-sky-700', desc: 'Chu trình kế toán, kiểm soát nội bộ, lưu đồ và cơ sở dữ liệu.'
+      },
+      {
+        id: 'ptbctc', name: 'Phân tích báo cáo tài chính',
+        icon: makeBunnySvg({ ear: '#BFEFE3', cheek: '#FFA3C4', acc: '<path d="M46 47L53 40L56 44L49 51Z" fill="#FF9248"/><path d="M53 40C54 36 57 36 56 40C59 39 59 42 56 44" fill="#46C28E"/>' }),
+        badge: 'PTBCTC', color: 'from-emerald-100 to-teal-50', accent: 'text-teal-700', desc: 'Phân tích tỷ số, thanh khoản, đòn bẩy, sinh lời và dòng tiền.'
+      },
+      {
+        id: 'ktcb', name: 'Kiểm toán căn bản',
+        icon: makeBunnySvg({ ear: '#FFE1B5', cheek: '#FFABCB', acc: '<path d="M24 22L28 16L32 21L36 16L40 22L38 26H26L24 22Z" fill="#FFD166" stroke="#E0A82E" stroke-width="1.2"/>' }),
+        badge: 'KTCB', color: 'from-amber-100 to-orange-50', accent: 'text-amber-700', desc: 'Rủi ro kiểm toán, trọng yếu, bằng chứng và quy trình kiểm toán.'
+      },
+      {
+        id: 'ktbctc', name: 'Kiểm toán báo cáo tài chính',
+        icon: makeBunnySvg({ ear: '#E5D4FF', cheek: '#FFA6CC', acc: '<path d="M39 22L40.5 25L44 25.5L41.5 27.8L42 31L39 29.3L36 31L36.5 27.8L34 25.5L37.5 25L39 22Z" fill="#B68CF5"/>' }),
+        badge: 'KTBCTC', color: 'from-violet-100 to-purple-50', accent: 'text-violet-700', desc: 'Kiểm toán các chu trình tiền, phải thu, hàng tồn kho, TSCĐ.'
+      },
+      {
+        id: 'ifrs', name: 'Kế toán tài chính theo IFRS',
+        icon: makeBunnySvg({ ear: '#CCF2EA', cheek: '#FF9EC2', acc: '<path d="M23 26C25 22 29 22 32 25C35 22 39 22 41 26" stroke="#3AB7A4" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="24" r="2.2" fill="#FF8BB3"/>' }),
+        badge: 'IFRS', color: 'from-teal-100 to-emerald-50', accent: 'text-emerald-700', desc: 'Chuẩn mực quốc tế: IFRS 15, IFRS 16, IAS 2, IAS 16, IAS 36.'
+      },
+      {
+        id: 'vas', name: 'Kế toán tài chính Việt Nam',
+        icon: makeBunnySvg({ ear: '#FFD0D6', cheek: '#FF99B8', acc: '<path d="M44 23C44 20.8 46.8 20.2 48 22C49.2 20.2 52 20.8 52 23C52 26 48 28.5 48 28.5C48 28.5 44 26 44 23Z" fill="#FF6B7B"/>' }),
+        badge: 'VAS', color: 'from-rose-100 to-orange-50', accent: 'text-coral-600', desc: 'Thông tư 200/2014/TT-BTC, hệ thống tài khoản và BCTC Việt Nam.'
+      },
+    ];
+
+    function buildDefaultData() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        docs: {
+          ktqt: [],
+          htttkt: [],
+          ptbctc: [],
+          ktcb: [],
+          ktbctc: [],
+          ifrs: [],
+          vas: [],
+        },
+        quizzes: {
+          ktqt: [],
+          htttkt: [],
+          ptbctc: [],
+          ktcb: [],
+          ktbctc: [],
+          ifrs: [],
+          vas: [],
+        },
+        history: [],
+        hiddenSampleIds: []
+      };
+    }
+
+    const defaultSeedData = buildDefaultData();
+    let appData = buildDefaultData();
+    let cloudDocs = [];
+    let cloudQuizzes = [];
+
+    window.onCloudDocsUpdate = function(items) {
+      cloudDocs = items || [];
+      SUBJECT_META.forEach(s => {
+        const samples = (defaultSeedData.docs[s.id] || []).filter(d => !appData.hiddenSampleIds.includes(d.id));
+        const remotes = cloudDocs
+          .filter(d => d.subjectId === s.id)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        appData.docs[s.id] = [...remotes, ...samples];
+      });
+      if (state.view === 'home' || state.view === 'subject') render();
+    };
+
+    window.onCloudQuizzesUpdate = function(items) {
+      cloudQuizzes = items || [];
+      SUBJECT_META.forEach(s => {
+        const samples = (defaultSeedData.quizzes[s.id] || []).filter(q => !appData.hiddenSampleIds.includes(q.id));
+        const remotes = cloudQuizzes
+          .filter(q => q.subjectId === s.id)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        appData.quizzes[s.id] = [...samples, ...remotes];
+      });
+      if (state.view === 'home' || state.view === 'subject') render();
+    };
+
+    window.onCloudHistoryUpdate = function(items) {
+      if (!Array.isArray(items)) return;
+      appData.history = items.sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0)).slice(0, 50);
+      if (state.view === 'home') render({ soft: true });
+    };
+
+    /* =====================================================================
+       2. TRẠNG THÁI ỨNG DỤNG (STATE)
+    ===================================================================== */
+    const state = {
+      view: 'home', // home | subject | quiz_setup | quiz_active | quiz_summary | quiz_review
+      subjectId: null,
+      subjectTab: 'docs', // docs | quizzes
+      homeSearch: '',
+      docSearch: '',
+      docFilter: 'Tất cả',
+      docSort: 'newest',
+      setupQuiz: null,
+      session: null,
+      timerInterval: null,
+      reviewFilter: 'all', // all | wrong | flagged
+    };
+
+    let pendingImportedQuestions = [];
+
+    /* =====================================================================
+       3. TIỆN ÍCH (TOAST, MODAL, FORMAT)
+    ===================================================================== */
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-mint-50 border-mint-200 text-mint-700',
+        error: 'bg-blush-50 border-blush-200 text-blush-500',
+        warning: 'bg-amber-50 border-amber-200 text-amber-700',
+        info: 'bg-white border-cream-200 text-slate-700'
+      };
+      const icons = { success: '✅', error: '💗', warning: '⚠️', info: '✨' };
+      el.className = `pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-2xl border shadow-soft text-sm font-medium fade-in ${styles[type] || styles.info}`;
+      el.innerHTML = `<span class="text-base leading-none">${icons[type] || '✨'}</span><span class="flex-1">${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+      root.innerHTML = '';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}`;
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function getSubject(id) {
+      return SUBJECT_META.find(s => s.id === id) || SUBJECT_META[0];
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        // Máy tính: ẩn/hiện hẳn mục lục, phần nội dung tự giãn ra
+        const showIt = typeof force === 'boolean' ? force : sb.classList.contains('lg:hidden');
+        sb.classList.toggle('lg:hidden', !showIt);
+        try { localStorage.setItem('sidebar_hidden', showIt ? '0' : '1'); } catch (e) {}
+        return;
+      }
+      const isOpen = !sb.classList.contains('-translate-x-full');
+      const next = typeof force === 'boolean' ? force : !isOpen;
+      if (next) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar());
+    try {
+      if (localStorage.getItem('sidebar_hidden') === '1') document.getElementById('sidebar').classList.add('lg:hidden');
+    } catch (e) {}
+
+    /* =====================================================================
+       4. ĐIỀU HƯỚNG & SIDEBAR
+    ===================================================================== */
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = SUBJECT_META.map(s => {
+        const active = state.subjectId === s.id && state.view !== 'home';
+        const docCount = (appData.docs[s.id] || []).length;
+        const quizCount = (appData.quizzes[s.id] || []).length;
+        return `
+          <button onclick="openSubject('${s.id}')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left transition ${active ? 'bg-gradient-to-r from-mint-50 to-white text-mint-700 font-bold border border-mint-200 shadow-sm' : 'hover:bg-white/90 text-slate-600 font-medium border border-transparent hover:border-cream-200'}">
+            <span class="w-8 h-8 shrink-0 bunny-avatar">${s.icon}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-[13px] truncate">${s.name}</div>
+              <div class="text-[10px] ${active ? 'text-mint-600' : 'text-slate-400'}">${docCount} tài liệu · ${quizCount} đề</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* --- TAB GOOGLE AI --- */
+    const AI_LINKS = [
+      { key: 'gemini', icon: '✨', name: 'Gemini', url: 'https://gemini.google.com/app',
+        desc: 'Trợ lý AI của Google: hỏi đáp, giải thích bài, tóm tắt, lập đề cương ôn tập.' },
+      { key: 'notebooklm', icon: '📓', name: 'NotebookLM', url: 'https://notebooklm.google.com/',
+        desc: 'Tải slide/tài liệu của bạn lên, AI chỉ trả lời dựa trên tài liệu đó. Rất hợp để ôn thi.' },
+      { key: 'aimode', icon: '🔎', name: 'Chế độ AI (Google Tìm kiếm)', url: 'https://www.google.com/search?udm=50',
+        desc: 'Tìm kiếm có AI tổng hợp câu trả lời, tiện tra chuẩn mực, thông tư, khái niệm.' },
+      { key: 'aistudio', icon: '🧪', name: 'Google AI Studio', url: 'https://aistudio.google.com/',
+        desc: 'Thử các model Gemini mới nhất, hợp khi bạn muốn tự tạo prompt riêng.' }
+    ];
+
+    function navigateGoogleAI() {
+      stopTimer();
+      state.view = 'google_ai';
+      state.subjectId = null;
+      toggleSidebar(false);
+      render();
+    }
+
+    function openAiPopup(key) {
+      const it = AI_LINKS.find(x => x.key === key);
+      if (!it) return;
+      const w = 440;
+      const h = Math.min(760, (screen.availHeight || 800) - 80);
+      const left = Math.max(0, (screen.availLeft || 0) + (screen.availWidth || 1200) - w - 20);
+      const win = window.open(it.url, 'ggai_' + key, `popup=yes,width=${w},height=${h},left=${left},top=40`);
+      if (!win) showToast('Trình duyệt đã chặn cửa sổ nhỏ, hãy cho phép popup cho trang này nhé.', 'warning');
+      else win.focus();
+    }
+
+    function renderGoogleAI() {
+      return `
+        <div class="space-y-5">
+          <div class="bunny-card p-6">
+            <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">✨ Google AI</h2>
+            <p class="mt-1.5 text-sm text-slate-500 leading-relaxed">Chọn công cụ AI của Google để hỏi bài, tóm tắt, ôn thi nhé! Google không cho nhúng các trang này vào web khác, nên mình mở chúng ở <b>tab mới</b> hoặc <b>cửa sổ nhỏ</b> bên cạnh. 🌸</p>
+            <div class="mt-3 text-xs font-semibold text-mint-700 bg-mint-50 border border-mint-200 rounded-2xl px-3.5 py-2.5 leading-relaxed">💡 Đang làm bài trắc nghiệm? Dùng <b>cửa sổ nhỏ</b> để hỏi AI mà không bị rời khỏi bài đang làm.</div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${AI_LINKS.map(it => `
+              <div class="bunny-card p-5 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blush-100 to-mint-100 border-2 border-white flex items-center justify-center text-2xl shadow-sm">${it.icon}</div>
+                  <h3 class="font-extrabold text-slate-800">${it.name}</h3>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed flex-1">${it.desc}</p>
+                <div class="flex flex-wrap gap-2">
+                  <a href="${it.url}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold transition">↗ Mở tab mới</a>
+                  <button type="button" onclick="openAiPopup('${it.key}')" class="px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-bold border border-cream-200 transition">🪟 Cửa sổ nhỏ</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function navigateHome() {
+      stopTimer();
+      state.view = 'home';
+      state.subjectId = null;
+      toggleSidebar(false);
+      render();
+    }
+
+    function openSubject(id, tab = 'docs') {
+      stopTimer();
+      state.view = 'subject';
+      state.subjectId = id;
+      state.subjectTab = tab;
+      state.docSearch = '';
+      state.docFilter = 'Tất cả';
+      toggleSidebar(false);
+      render();
+    }
+
+    function switchSubjectTab(tab) {
+      state.subjectTab = tab;
+      render();
+    }
+
+    /* =====================================================================
+       5. RENDER CHÍNH
+    ===================================================================== */
+    function render(opts) {
+      const soft = !!(opts && opts.soft);
+      const keepY = window.scrollY;
+      renderSidebar();
+      const app = document.getElementById('app');
+      if (!soft) {
+        app.classList.remove('fade-in');
+        void app.offsetWidth;
+        app.classList.add('fade-in');
+      }
+
+      switch (state.view) {
+        case 'home': app.innerHTML = renderHome(); break;
+        case 'subject': app.innerHTML = renderSubject(); break;
+        case 'quiz_setup': app.innerHTML = renderQuizSetup(); break;
+        case 'quiz_active': app.innerHTML = renderQuizActive(); break;
+        case 'quiz_summary': app.innerHTML = renderQuizSummary(); break;
+        case 'quiz_review': app.innerHTML = renderQuizReview(); break;
+        case 'google_ai': app.innerHTML = renderGoogleAI(); break;
+        default: app.innerHTML = renderHome();
+      }
+      if (soft) window.scrollTo({ top: keepY, behavior: 'instant' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* --- TRANG CHỦ --- */
+    function renderHome() {
+      const totalDocs = Object.values(appData.docs).reduce((sum, arr) => sum + arr.length, 0);
+      const totalQuizzes = Object.values(appData.quizzes).reduce((sum, arr) => sum + arr.length, 0);
+
+      return `
+        <div class="space-y-6">
+          <div class="hero rounded-[36px] p-6 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <span class="hero-orb hero-orb-1"></span>
+            <span class="hero-orb hero-orb-2"></span>
+            <span class="absolute top-4 right-[38%] text-lg bunny-drift pointer-events-none select-none" style="animation-delay: 0s;">🌸</span>
+            <span class="absolute bottom-6 right-[46%] text-base bunny-drift pointer-events-none select-none" style="animation-delay: 1.4s;">✨</span>
+            <span class="absolute top-6 left-[46%] text-sm bunny-drift pointer-events-none select-none" style="animation-delay: 2.3s;">💗</span>
+            <span class="absolute bottom-4 left-6 text-base bunny-drift pointer-events-none select-none" style="animation-delay: 0.8s;">🐾</span>
+
+            <div class="relative space-y-4 max-w-xl">
+              <div class="hero-chip"><span>🐰</span> Xin chào bé chăm học ơi!</div>
+              <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-black leading-[1.12] tracking-tight text-[#5C3A52]">
+                Góc ôn thi <span class="grad-text">StudyBunny</span> siêu dễ thương 🎀
+              </h1>
+              <p class="text-sm sm:text-[15px] font-semibold text-slate-600 leading-relaxed">
+                Gom slide, bài tập theo từng học phần và luyện đề trắc nghiệm có đếm giờ, đặt cờ và xem lại chi tiết câu sai.
+              </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button type="button" onclick="document.getElementById('subject-grid').scrollIntoView({ behavior: 'smooth', block: 'start' })" class="cta-primary">🥕 Bắt đầu ôn thi</button>
+                <button type="button" onclick="openHistoryModal()" class="cta-ghost">📜 Lịch sử làm bài</button>
+              </div>
+            </div>
+
+            <div class="relative flex flex-col items-center gap-4 shrink-0 lg:w-60">
+              <div class="text-6xl bunny-float select-none drop-shadow-md">🐰🥕</div>
+              <div class="grid grid-cols-3 lg:grid-cols-1 gap-3 w-full">
+                <div class="stat-tile">
+                  <div class="stat-ico bg-mint-100">📚</div>
+                  <div class="leading-tight"><div class="text-xl font-black text-mint-600">${SUBJECT_META.length}</div><div class="text-[11px] font-bold text-slate-500">Học phần</div></div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-ico bg-blush-100">📎</div>
+                  <div class="leading-tight"><div class="text-xl font-black text-blush-500">${totalDocs}</div><div class="text-[11px] font-bold text-slate-500">Tài liệu</div></div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-ico bg-amber-100">📝</div>
+                  <div class="leading-tight"><div class="text-xl font-black text-coral-500">${totalQuizzes}</div><div class="text-[11px] font-bold text-slate-500">Bộ đề</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-xl font-black text-[#5C3A52] flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-blush-100 grid place-items-center text-lg">🎀</span> Danh sách học phần
+            </h2>
+            <div class="relative w-full sm:w-80">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-blush-400">🔎</span>
+              <input
+                type="text"
+                value="${escapeHtml(state.homeSearch)}"
+                oninput="state.homeSearch = this.value; document.getElementById('subject-grid').innerHTML = renderSubjectCards();"
+                placeholder="Tìm nhanh học phần..."
+                class="w-full pl-10 pr-4 py-3 rounded-full bg-white/90 border-2 border-white focus:outline-none focus:ring-4 focus:ring-blush-100 focus:border-blush-200 text-sm font-semibold shadow-card"
+              />
+            </div>
+          </div>
+
+          <div id="subject-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            ${renderSubjectCards()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubjectCards() {
+      const q = state.homeSearch.trim().toLowerCase();
+      const filtered = SUBJECT_META.filter(s =>
+        s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.badge.toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        return `<div class="col-span-full text-center py-12 bunny-card text-slate-500 text-sm font-semibold">Không tìm thấy học phần nào khớp với "${escapeHtml(state.homeSearch)}" rồi 🐰</div>`;
+      }
+      return filtered.map((s, idx) => {
+        const docCount = (appData.docs[s.id] || []).length;
+        const quizList = appData.quizzes[s.id] || [];
+        const qCount = quizList.reduce((acc, qz) => acc + (qz.questions ? qz.questions.length : 0), 0);
+        const hist = (appData.history || []).filter(h => h.subjectId === s.id);
+        const best = hist.length ? Math.max(...hist.map(h => h.pct || 0)) : null;
+        return `
+          <div style="animation-delay: ${idx * 65}ms" class="subject-card group bunny-card overflow-hidden flex flex-col">
+            <div class="subject-banner bg-gradient-to-br ${s.color}">
+              <span class="deco deco-a"></span><span class="deco deco-b"></span>
+              <span class="subject-badge ${s.accent}">${s.badge}</span>
+              <div class="bunny-avatar subject-avatar">${s.icon}</div>
+            </div>
+            <div class="px-5 pt-11 pb-5 flex-1 flex flex-col">
+              <h3 class="font-black text-[#5C3A52] text-[17px] leading-snug mb-1.5 group-hover:text-blush-500 transition">${s.name}</h3>
+              <p class="text-xs font-medium text-slate-500 leading-relaxed mb-4 flex-1">${s.desc}</p>
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                <span class="chip-stat">📎 ${docCount} file</span>
+                <span class="chip-stat">📝 ${qCount} câu</span>
+                ${best !== null
+                  ? `<span class="chip-stat chip-best">🏆 Cao nhất ${best}%</span>`
+                  : `<span class="chip-stat">🌱 Chưa làm đề</span>`}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="openSubject('${s.id}', 'docs')" class="btn-soft">📂 Tài liệu</button>
+                <button onclick="openSubject('${s.id}', 'quizzes')" class="btn-pink">Làm đề 🥕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* --- TRANG CHI TIẾT HỌC PHẦN --- */
+    function renderSubject() {
+      const s = getSubject(state.subjectId);
+      return `
+        <div class="space-y-5">
+          <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 flex-wrap">
+            <button onclick="navigateHome()" class="hover:text-mint-700 font-medium">Trang chủ</button>
+            <span>›</span>
+            <span class="font-bold text-slate-800">${s.name}</span>
+          </nav>
+
+          <div class="bg-gradient-to-br ${s.color} rounded-3xl border-2 border-white p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="bunny-avatar w-[72px] h-[72px] p-1.5 rounded-3xl bg-white border-2 border-white flex items-center justify-center shrink-0 shadow-soft">${s.icon}</div>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-black text-[#5C3A52]">${s.name}</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${s.desc}</p>
+              </div>
+            </div>
+            <div class="inline-flex p-1.5 rounded-2xl bg-white/70 border border-white shrink-0 self-start sm:self-auto shadow-sm">
+              <button onclick="switchSubjectTab('docs')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${state.subjectTab === 'docs' ? 'bg-white text-mint-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
+                📂 Tài liệu (${(appData.docs[s.id] || []).length})
+              </button>
+              <button onclick="switchSubjectTab('quizzes')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${state.subjectTab === 'quizzes' ? 'bg-white text-mint-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
+                📝 Bài trắc nghiệm (${(appData.quizzes[s.id] || []).length})
+              </button>
+            </div>
+          </div>
+
+          ${state.subjectTab === 'docs' ? renderDocsTab(s) : renderQuizzesTab(s)}
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       6. TAB 1: TÀI LIỆU (SLIDE, BÀI TẬP, XEM TRƯỚC)
+    ===================================================================== */
+    function renderDocsTab(s) {
+      let docs = (appData.docs[s.id] || []).slice();
+      if (state.docFilter && state.docFilter !== 'Tất cả') {
+        docs = docs.filter(d => d.category === state.docFilter);
+      }
+      const q = (state.docSearch || '').trim().toLowerCase();
+      if (q) {
+        docs = docs.filter(d =>
+          (d.name || '').toLowerCase().includes(q) ||
+          (d.category || '').toLowerCase().includes(q) ||
+          (d.author || '').toLowerCase().includes(q)
+        );
+      }
+      docs.sort((a, b) => {
+        const da = a.date || '';
+        const db = b.date || '';
+        return state.docSort === 'oldest' ? da.localeCompare(db) : db.localeCompare(da);
+      });
+
+      return `
+        <div class="bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-card">
+          <div class="bg-cream-100/90 border-b border-cream-200 px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="font-extrabold text-slate-800 text-lg border-l-4 border-mint-500 pl-3">Kho tài liệu &amp; Slide</h2>
+            <button onclick="openUploadDocModal('${s.id}')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-mint-600 hover:bg-mint-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <span>📤</span> Tải lên tài liệu
+            </button>
+          </div>
+          <div class="p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔎</span>
+                <input
+                  type="text"
+                  value="${escapeHtml(state.docSearch)}"
+                  oninput="state.docSearch = this.value; render();"
+                  placeholder="Tìm tài liệu, slide, người đăng..."
+                  class="w-full pl-10 pr-4 py-2 rounded-2xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200"
+                />
+              </div>
+              <select onchange="state.docFilter = this.value; render();" class="px-3.5 py-2 rounded-2xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200">
+                ${['Tất cả', 'Slide bài giảng', 'Bài tập', 'Ghi chú'].map(cat => `<option value="${cat}" ${state.docFilter === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+              </select>
+              <select onchange="state.docSort = this.value; render();" class="px-3.5 py-2 rounded-2xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200">
+                <option value="newest" ${state.docSort === 'newest' ? 'selected' : ''}>Mới nhất trước</option>
+                <option value="oldest" ${state.docSort === 'oldest' ? 'selected' : ''}>Cũ nhất trước</option>
+              </select>
+            </div>
+
+            <div class="grid gap-3">
+              ${docs.length === 0 ? `
+                <div class="py-10 text-center text-sm text-slate-400">Chưa có tài liệu nào. Hãy bấm "Tải lên tài liệu" để thêm nhé! 🌸</div>
+              ` : docs.map(d => {
+                const badgeColor = d.category === 'Slide bài giảng' ? 'bg-sky-50 text-sky-700 border-sky-200'
+                  : d.category === 'Bài tập' ? 'bg-blush-50 text-blush-500 border-blush-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200';
+                const icon = d.category === 'Slide bài giảng' ? '📊' : d.category === 'Bài tập' ? '📝' : '📒';
+                const iconBg = d.category === 'Slide bài giảng' ? 'from-sky-100 to-cyan-50' : d.category === 'Bài tập' ? 'from-blush-100 to-rose-50' : 'from-amber-100 to-yellow-50';
+                return `
+                  <div class="doc-card py-3.5 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <div class="doc-ico w-12 h-12 rounded-2xl bg-gradient-to-br ${iconBg} flex items-center justify-center text-2xl shrink-0">${icon}</div>
+                      <div class="min-w-0">
+                        <div class="font-bold text-slate-800 text-sm truncate">${escapeHtml(d.name)}</div>
+                        <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
+                          <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeColor}">${escapeHtml(d.category)}</span>
+                          ${d.author ? `<span class="text-mint-700 font-medium">👤 ${escapeHtml(d.author)}</span>` : ''}
+                          <span>📅 ${d.date}</span>
+                          <span>💾 ${d.size || (d.externalUrl ? 'Link chia sẻ' : '—')}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                      ${d.externalUrl ? `
+                        <a href="${escapeHtml(d.externalUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 text-xs font-semibold transition">Mở link ↗</a>
+                      ` : `
+                        <button onclick="previewDoc('${s.id}', '${d.id}')" class="px-3 py-1.5 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 text-xs font-semibold transition">Xem trước</button>
+                        <button onclick="downloadDoc('${s.id}', '${d.id}')" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-semibold transition">Tải về</button>
+                      `}
+                      <button onclick="deleteDoc('${s.id}', '${d.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-semibold transition" title="Xóa tài liệu">🗑️</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openUploadDocModal(subjectId) {
+      const today = new Date().toISOString().slice(0, 10);
+      openModal(`
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 fade-in border border-cream-200 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-800">📤 Chia sẻ tài liệu mới</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-cream-100 text-slate-500">✕</button>
+          </div>
+          <form onsubmit="handleUploadDoc(event, '${subjectId}')" class="space-y-3.5">
+            <label class="block border-2 border-dashed border-mint-200 bg-mint-50/50 hover:bg-mint-50 rounded-2xl p-4 text-center cursor-pointer transition">
+              <input id="doc-file-input" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.jpeg" class="hidden" onchange="const f=this.files[0]; document.getElementById('doc-file-name').textContent = f ? f.name : 'Chọn file từ máy của bạn'; if(f && !document.getElementById('doc-title-input').value) document.getElementById('doc-title-input').value = f.name;" />
+              <div class="text-2xl mb-1">📁</div>
+              <div id="doc-file-name" class="text-sm font-bold text-mint-700">Chọn file trực tiếp (tối đa 700KB mỗi file)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Hỗ trợ PDF, PPT, DOC, XLS, TXT, hình ảnh</div>
+            </label>
+
+            <div class="text-center text-xs text-slate-400 font-semibold">— HOẶC DÁN LINK CHO FILE NẶNG —</div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Link Google Drive / OneDrive / Canva</label>
+              <input id="doc-url-input" type="url" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tiêu đề hiển thị</label>
+              <input id="doc-title-input" type="text" placeholder="VD: Slide Chương 3 - Phân tích CVP" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Phân loại</label>
+                <select id="doc-category-input" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200">
+                  <option value="Slide bài giảng">Slide bài giảng</option>
+                  <option value="Bài tập">Bài tập</option>
+                  <option value="Ghi chú">Ghi chú</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày đăng</label>
+                <input id="doc-date-input" type="date" value="${today}" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tên người đăng (tùy chọn)</label>
+              <input id="doc-author-input" type="text" placeholder="VD: Minh Anh K48" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-sm font-semibold">Hủy</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-sm font-bold shadow-sm">Đăng tài liệu</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleUploadDoc(e, subjectId) {
+      e.preventDefault();
+      const file = document.getElementById('doc-file-input').files[0];
+      const externalUrl = document.getElementById('doc-url-input').value.trim();
+      const titleInput = document.getElementById('doc-title-input').value.trim();
+      const category = document.getElementById('doc-category-input').value;
+      const date = document.getElementById('doc-date-input').value || new Date().toISOString().slice(0, 10);
+      const author = document.getElementById('doc-author-input').value.trim();
+
+      if (!file && !externalUrl) {
+        showToast('Hãy chọn một file hoặc dán link Google Drive/OneDrive nhé!', 'warning');
+        return;
+      }
+      if (file && !externalUrl && file.size > 700 * 1024) {
+        showToast('File lớn hơn 700KB! Vui lòng nén nhỏ file hoặc dán link Google Drive/OneDrive nhé.', 'warning');
+        return;
+      }
+
+      const sizeStr = file
+        ? (file.size > 1024 * 1024 ? (file.size / (1024 * 1024)).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB')
+        : 'Link chia sẻ';
+
+      const docObj = {
+        id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subjectId,
+        name: titleInput || (file ? file.name : 'Tài liệu chia sẻ'),
+        category,
+        date,
+        author,
+        size: sizeStr,
+        type: file ? file.type : 'link',
+        externalUrl: externalUrl || null,
+        isSample: false,
+        dataUrl: null,
+        contentText: null,
+        createdAt: Date.now()
+      };
+
+      const finalize = async () => {
+        if (!appData.docs[subjectId]) appData.docs[subjectId] = [];
+        appData.docs[subjectId].unshift(docObj);
+        closeModal();
+        render();
+        if (window.cloudSync && window.cloudSync.enabled) {
+          try {
+            const payload = { ...docObj };
+            let strippedHeavy = false;
+            if (JSON.stringify(payload).length > 1000000) {
+              payload.dataUrl = null;
+              strippedHeavy = true;
+            }
+            await window.cloudSync.saveDoc(payload);
+            if (strippedHeavy) {
+              showToast('Đã đồng bộ tiêu đề, nhưng file nặng >700KB không gửi thẳng lên cloud được — hãy dán link Drive nhé!', 'warning');
+            } else {
+              showToast('Đã đồng bộ tài liệu cho mọi người cùng xem! ☁️', 'success');
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Chưa đồng bộ được lên cloud: ' + (err.message || 'Lỗi kết nối'), 'error');
+          }
+        } else {
+          showToast('Đã thêm tài liệu (đang ở chế độ cục bộ).', 'info');
+        }
+      };
+
+      if (file && (file.type.startsWith('text/') || file.name.toLowerCase().endsWith('.txt'))) {
+        const reader = new FileReader();
+        reader.onload = () => { docObj.contentText = reader.result; finalize(); };
+        reader.readAsText(file);
+      } else if (file && (file.type.startsWith('image/') || file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.docx'))) {
+        const reader = new FileReader();
+        reader.onload = () => { docObj.dataUrl = reader.result; finalize(); };
+        reader.readAsDataURL(file);
+      } else {
+        finalize();
+      }
+    }
+
+    async function previewDoc(subjectId, docId) {
+      const doc = (appData.docs[subjectId] || []).find(d => d.id === docId);
+      if (!doc) return;
+      const isDocx = doc.dataUrl && (doc.name || '').toLowerCase().endsWith('.docx');
+      let body = '';
+      if (doc.dataUrl && doc.type && doc.type.startsWith('image/')) {
+        body = `<img src="${doc.dataUrl}" alt="${escapeHtml(doc.name)}" class="max-h-[65vh] mx-auto rounded-2xl border border-cream-200" />`;
+      } else if (doc.dataUrl && doc.type === 'application/pdf') {
+        body = `<iframe src="${doc.dataUrl}" class="w-full h-[65vh] rounded-2xl border border-cream-200"></iframe>`;
+      } else if (isDocx && window.mammoth) {
+        body = `<div id="docx-preview-box" class="p-5 text-sm text-slate-700 bg-cream-50 rounded-2xl border border-cream-200 max-h-[65vh] overflow-y-auto space-y-2 leading-relaxed">⏳ Đang tải bản xem trước file Word...</div>`;
+      } else if (doc.contentText) {
+        body = `<pre class="whitespace-pre-wrap text-sm text-slate-700 bg-cream-50 p-4 rounded-2xl border border-cream-200 max-h-[60vh] overflow-y-auto">${escapeHtml(doc.contentText)}</pre>`;
+      } else {
+        body = `<div class="p-6 text-center bg-cream-50 rounded-2xl border border-cream-200 text-sm text-slate-600">Định dạng file này không hỗ trợ xem trực tiếp trong trình duyệt. Bạn có thể bấm <b>Tải về</b> để mở trên máy nhé!</div>`;
+      }
+
+      openModal(`
+        <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-6 fade-in border border-cream-200">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="font-extrabold text-slate-800 text-base truncate">👁️ ${escapeHtml(doc.name)}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-cream-100 text-slate-500">✕</button>
+          </div>
+          ${body}
+          <div class="flex justify-end gap-2 mt-4">
+            <button onclick="downloadDoc('${subjectId}', '${doc.id}')" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-sm font-bold">Tải về</button>
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-mint-600 text-white text-sm font-bold">Đóng</button>
+          </div>
+        </div>
+      `);
+
+      if (isDocx && window.mammoth) {
+        try {
+          const res = await fetch(doc.dataUrl);
+          const arrayBuffer = await res.arrayBuffer();
+          const result = await window.mammoth.convertToHtml({ arrayBuffer });
+          const box = document.getElementById('docx-preview-box');
+          if (box) box.innerHTML = result.value || '<div class="text-slate-400">File Word trống.</div>';
+        } catch (err) {
+          const box = document.getElementById('docx-preview-box');
+          if (box) box.innerHTML = '<div class="text-rose-500">Không thể xem trước file Word này. Bạn hãy bấm Tải về để xem nhé!</div>';
+        }
+      }
+    }
+
+    function downloadDoc(subjectId, docId) {
+      const doc = (appData.docs[subjectId] || []).find(d => d.id === docId);
+      if (!doc) return;
+      if (doc.dataUrl) {
+        const a = document.createElement('a');
+        a.href = doc.dataUrl;
+        a.download = doc.name || 'tai-lieu';
+        a.click();
+      } else if (doc.contentText) {
+        const blob = new Blob([doc.contentText], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = doc.name || 'tai-lieu.txt';
+        a.click();
+      } else {
+        showToast('Tài liệu mẫu không có file đính kèm để tải.', 'info');
+      }
+    }
+
+    async function deleteDoc(subjectId, docId) {
+      const target = (appData.docs[subjectId] || []).find(d => d.id === docId);
+      if (target && target.isSample) appData.hiddenSampleIds.push(docId);
+      appData.docs[subjectId] = (appData.docs[subjectId] || []).filter(d => d.id !== docId);
+      if (window.cloudSync && window.cloudSync.enabled && (!target || !target.isSample)) {
+        try { await window.cloudSync.removeDoc(docId); } catch (e) { console.error(e); }
+      }
+      showToast('Đã xóa tài liệu.', 'info');
+      render();
+    }
+
+    /* =====================================================================
+       7. TAB 2: BÀI TRẮC NGHIỆM + NHẬP FILE WORD/PDF/TXT/JSON + ĐỒNG BỘ
+    ===================================================================== */
+    function renderQuizzesTab(s) {
+      const quizzes = appData.quizzes[s.id] || [];
+      const totalQuestions = quizzes.reduce((sum, qz) => sum + (qz.questions ? qz.questions.length : 0), 0);
+
+      return `
+        <div class="bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-card">
+          <div class="bg-cream-100/90 border-b border-cream-200 px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-extrabold text-slate-800 text-lg border-l-4 border-blush-500 pl-3">${s.name}</h2>
+              <p class="text-xs text-slate-500 mt-1 pl-4">Hiện có ${quizzes.length} bộ đề · ${totalQuestions} câu hỏi trắc nghiệm.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="syncAllToCloud('${s.id}')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-mint-600 hover:bg-mint-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <span>☁️</span> Đồng bộ đề
+              </button>
+              <button onclick="openImportQuizModal('${s.id}')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-blush-500 hover:bg-blush-400 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <span>📥</span> Thêm đề từ file
+              </button>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 grid gap-3">
+            ${quizzes.length === 0 ? `
+              <div class="py-10 text-center text-sm text-slate-400">Chưa có bộ đề nào. Bấm "Thêm đề từ file" để tải lên nhé! 🐰</div>
+            ` : quizzes.map(qz => {
+              const qCount = qz.questions ? qz.questions.length : 0;
+              const expCount = (qz.questions || []).filter(q => q.explanation && q.explanation.trim()).length;
+              return `
+                <div class="doc-card px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3 min-w-0">
+                    <div class="doc-ico w-12 h-12 rounded-2xl bg-gradient-to-br from-mint-100 to-mint-50 flex items-center justify-center text-2xl shrink-0">📄</div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-coral-600 text-sm sm:text-base truncate">${escapeHtml(qz.title)}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">${qCount} câu có nội dung - ${expCount} câu có đáp án giải tham khảo</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    <button onclick="deleteQuiz('${s.id}', '${qz.id}')" class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-bold transition" title="Xóa bộ đề">🗑️ Xóa</button>
+                    <button onclick="startQuizSetup('${s.id}', '${qz.id}')" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-mint-100 border border-cream-200 text-slate-700 text-xs sm:text-sm font-bold transition">Vào đề thi</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            ${totalQuestions > 0 ? `
+              <div class="doc-card doc-card-mint px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <div class="doc-ico w-12 h-12 rounded-2xl bg-gradient-to-br from-mint-500 to-mint-700 text-white flex items-center justify-center text-2xl shrink-0">🎲</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-mint-700 text-sm sm:text-base">Đề tổng hợp ngẫu nhiên</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Trộn câu hỏi từ tất cả các bộ đề của ${s.name} (${totalQuestions} câu)</div>
+                  </div>
+                </div>
+                <button onclick="startRandomQuizSetup('${s.id}')" class="px-4 py-2 rounded-xl bg-mint-700 hover:bg-mint-600 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0 self-end sm:self-center">Vào đề thi</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function openImportQuizModal(subjectId) {
+      pendingImportedQuestions = [];
+      openModal(`
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 fade-in border border-cream-200 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-800">📥 Thêm đề trắc nghiệm từ file</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-cream-100 text-slate-500">✕</button>
+          </div>
+          <form onsubmit="handleImportQuiz(event, '${subjectId}')" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tên bộ đề</label>
+              <input id="import-quiz-title" type="text" required placeholder="VD: Đề ôn tập chương 3" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-blush-200" />
+            </div>
+            <label class="block border-2 border-dashed border-blush-200 bg-blush-50/40 hover:bg-blush-50 rounded-2xl p-4 text-center cursor-pointer transition">
+              <input id="import-quiz-file" type="file" accept=".docx,.pdf,.txt,.json,.csv" class="hidden" onchange="previewImportFile(this.files[0])" />
+              <div class="text-2xl mb-1">📄</div>
+              <div id="import-file-label" class="text-sm font-bold text-blush-500">Chọn file Word (.docx), PDF (.pdf), TXT, JSON hoặc CSV</div>
+              <div class="text-[11px] text-slate-500 mt-1">Tự động nhận diện Câu 1, A./B./C./D., Đáp án &amp; Giải thích</div>
+            </label>
+            <div id="import-preview-status" class="text-xs text-slate-500 bg-cream-50 p-3 rounded-xl border border-cream-200">
+              Chưa chọn file. Bạn có thể tải file mẫu bên dưới để xem định dạng chuẩn nhé!
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" onclick="downloadSampleQuiz('txt')" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-semibold">⬇️ Mẫu .txt / Word</button>
+              <button type="button" onclick="downloadSampleQuiz('json')" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-semibold">⬇️ Mẫu .json</button>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-sm font-semibold">Hủy</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-blush-500 hover:bg-blush-400 text-white text-sm font-bold shadow-sm">Lưu bộ đề</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function previewImportFile(file) {
+      const label = document.getElementById('import-file-label');
+      const status = document.getElementById('import-preview-status');
+      const titleInput = document.getElementById('import-quiz-title');
+      if (!file) return;
+      if (label) label.textContent = file.name;
+      if (titleInput && !titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+      }
+      if (status) status.innerHTML = '⏳ Đang đọc và nhận diện câu hỏi từ file...';
+
+      try {
+        const lower = file.name.toLowerCase();
+        let questions = [];
+        if (lower.endsWith('.json')) {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+          questions = arr.map((q, idx) => ({
+            id: q.id || 'imp_' + Date.now() + '_' + idx,
+            text: q.text || q.question || '',
+            options: Array.isArray(q.options) ? q.options : [q.a, q.b, q.c, q.d].filter(Boolean),
+            answer: typeof q.answer === 'number' ? q.answer : ['a','b','c','d','e'].indexOf(String(q.answer || 'a').trim().toLowerCase()),
+            explanation: q.explanation || q.explain || ''
+          })).filter(q => q.text && q.options.length >= 2);
+        } else if (lower.endsWith('.docx')) {
+          if (!window.mammoth) throw new Error('Chưa tải được thư viện đọc Word.');
+          const buf = await file.arrayBuffer();
+          const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+          questions = parseQuizText(res.value || '');
+        } else if (lower.endsWith('.pdf')) {
+          if (!window.pdfjsLib) throw new Error('Chưa tải được thư viện đọc PDF.');
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let fullText = '';
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const pageLines = [];
+            let lastY = null;
+            content.items.forEach(item => {
+              const y = item.transform ? Math.round(item.transform[5]) : null;
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+                pageLines.push('\n');
+              }
+              pageLines.push(item.str + ' ');
+              lastY = y;
+            });
+            fullText += pageLines.join('') + '\n';
+          }
+          questions = parseQuizText(fullText);
+        } else {
+          const text = await file.text();
+          questions = parseQuizText(text);
+        }
+
+        pendingImportedQuestions = questions;
+        if (questions.length > 0) {
+          status.innerHTML = `<span class="text-mint-700 font-bold">✅ Đã nhận diện thành công ${questions.length} câu hỏi!</span><div class="mt-1 text-[11px] text-slate-600 truncate">VD câu 1: ${escapeHtml(questions[0].text)}</div>`;
+        } else {
+          status.innerHTML = `<span class="text-rose-500 font-bold">⚠️ Không nhận diện được câu hỏi nào.</span><div class="mt-1 text-[11px] text-slate-600">Mỗi câu bắt đầu bằng <b>Câu 1:</b> (hoặc <b>1.</b>), đáp án dạng <b>A.</b> / <b>B.</b> / <b>C.</b> / <b>D.</b> và dòng <b>Đáp án: A</b>.</div>`;
+        }
+      } catch (err) {
+        console.error(err);
+        pendingImportedQuestions = [];
+        if (status) status.innerHTML = `<span class="text-rose-500 font-bold">❌ Lỗi đọc file:</span> ${escapeHtml(err.message || 'Không thể xử lý file này.')}`;
+      }
+    }
+
+    function parseQuizText(raw) {
+      if (!raw) return [];
+      let text = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      text = text.replace(/\s+(?=(?:Câu|Question)\s*\d+\s*[:.)\-])/gi, '\n');
+      text = text.replace(/\s+(?=[A-E]\s*[.)]\s+\S)/g, '\n');
+      text = text.replace(/\s+(?=(?:Đáp án|Dap an|Answer|ĐA|Ans)\s*[:\-])/gi, '\n');
+      text = text.replace(/\s+(?=(?:Giải thích|Giai thich|Lời giải|Explanation)\s*[:\-])/gi, '\n');
+
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const questions = [];
+      let current = null;
+
+      const pushCurrent = () => {
+        if (!current) return;
+        if (current.text && current.options.length >= 2) {
+          if (current.answer < 0 || current.answer >= current.options.length) current.answer = 0;
+          questions.push(current);
+        }
+        current = null;
+      };
+
+      for (const line of lines) {
+        const qMatch = line.match(/^(?:Câu|Question)?\s*(\d+)\s*[:.)\-]\s*(.+)$/i);
+        const optMatch = line.match(/^([A-E])\s*[.)\-:]\s*(.+)$/i);
+        const ansMatch = line.match(/^(?:Đáp án|Dap an|Đáp án đúng|Answer|ĐA|Ans)\s*[:\-]?\s*([A-E])\b/i);
+        const expMatch = line.match(/^(?:Giải thích|Giai thich|Lời giải|Hướng dẫn|Explanation)\s*[:\-]\s*(.+)$/i);
+
+        if (ansMatch && current) {
+          current.answer = ['a', 'b', 'c', 'd', 'e'].indexOf(ansMatch[1].toLowerCase());
+        } else if (expMatch && current) {
+          current.explanation = (current.explanation ? current.explanation + ' ' : '') + expMatch[1].trim();
+        } else if (optMatch && current) {
+          current.options.push(optMatch[2].trim());
+        } else if (qMatch && (!optMatch || /^Câu|^Question/i.test(line))) {
+          pushCurrent();
+          current = {
+            id: 'imp_' + Date.now() + '_' + questions.length,
+            text: qMatch[2].trim(),
+            options: [],
+            answer: 0,
+            explanation: ''
+          };
+        } else if (current) {
+          if (current.explanation) current.explanation += ' ' + line;
+          else if (current.options.length > 0) current.options[current.options.length - 1] += ' ' + line;
+          else current.text += '\n' + line;
+        }
+      }
+      pushCurrent();
+      return questions;
+    }
+
+    async function handleImportQuiz(e, subjectId) {
+      e.preventDefault();
+      const title = document.getElementById('import-quiz-title').value.trim();
+      if (!pendingImportedQuestions.length) {
+        showToast('Chưa có câu hỏi hợp lệ trong file. Hãy kiểm tra định dạng!', 'warning');
+        return;
+      }
+      const quizObj = {
+        id: 'qz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subjectId,
+        title,
+        isSample: false,
+        questions: pendingImportedQuestions,
+        createdAt: Date.now()
+      };
+      if (!appData.quizzes[subjectId]) appData.quizzes[subjectId] = [];
+      appData.quizzes[subjectId].push(quizObj);
+      pendingImportedQuestions = [];
+      closeModal();
+      render();
+      if (window.cloudSync && window.cloudSync.enabled) {
+        try {
+          await window.cloudSync.saveQuiz(quizObj);
+          showToast(`Đã đăng bộ đề "${title}" lên kho đề dùng chung! 🎉`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Chưa đồng bộ được bộ đề lên cloud: ' + (err.message || 'Lỗi'), 'error');
+        }
+      } else {
+        showToast(`Đã thêm bộ đề "${title}" (đang ở chế độ cục bộ).`, 'info');
+      }
+    }
+
+    function downloadSampleQuiz(type) {
+      let content = '';
+      let name = '';
+      if (type === 'json') {
+        name = 'mau_de_trac_nghiem.json';
+        content = JSON.stringify([
+          {
+            text: 'Công ty A có doanh thu 500 triệu, biến phí 300 triệu, định phí 120 triệu. Lợi nhuận trước thuế là:',
+            options: ['80 triệu', '120 triệu', '200 triệu', '380 triệu'],
+            answer: 0,
+            explanation: 'Số dư đảm phí = 500 - 300 = 200 triệu. Lợi nhuận = 200 - 120 = 80 triệu.'
+          },
+          {
+            text: 'Báo cáo nào phản ánh tình hình tài chính của doanh nghiệp tại một thời điểm?',
+            options: ['Báo cáo kết quả hoạt động kinh doanh', 'Bảng cân đối kế toán', 'Báo cáo lưu chuyển tiền tệ', 'Thuyết minh BCTC'],
+            answer: 1,
+            explanation: 'Bảng cân đối kế toán phản ánh tài sản, nợ phải trả và VCSH tại một thời điểm.'
+          }
+        ], null, 2);
+      } else {
+        name = 'mau_de_trac_nghiem.txt';
+        content = `Câu 1: Công ty A có doanh thu 500 triệu, biến phí 300 triệu, định phí 120 triệu. Lợi nhuận trước thuế là:
+A. 80 triệu
+B. 120 triệu
+C. 200 triệu
+D. 380 triệu
+Đáp án: A
+Giải thích: Lợi nhuận = 500 - 300 - 120 = 80 triệu.
+
+Câu 2: Báo cáo nào phản ánh tình hình tài chính tại một thời điểm?
+A. Báo cáo kết quả kinh doanh
+B. Bảng cân đối kế toán
+C. Báo cáo lưu chuyển tiền tệ
+D. Sổ cái
+Đáp án: B
+Giải thích: Bảng cân đối kế toán lập tại một thời điểm nhất định.`;
+      }
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function deleteQuiz(subjectId, quizId) {
+      openModal(`
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 fade-in border border-cream-200">
+          <h3 class="text-lg font-extrabold text-slate-800 mb-2">Xóa bộ đề?</h3>
+          <p class="text-sm text-slate-600 mb-5">Bạn có chắc muốn xóa bộ đề này không?</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-cream-100 text-slate-700 text-sm font-semibold">Hủy</button>
+            <button onclick="confirmDeleteQuiz('${subjectId}', '${quizId}')" class="px-4 py-2 rounded-xl bg-blush-500 text-white text-sm font-bold">Xóa</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function confirmDeleteQuiz(subjectId, quizId) {
+      const target = (appData.quizzes[subjectId] || []).find(q => q.id === quizId);
+      if (target && target.isSample) appData.hiddenSampleIds.push(quizId);
+      appData.quizzes[subjectId] = (appData.quizzes[subjectId] || []).filter(q => q.id !== quizId);
+      closeModal();
+      render();
+      if (window.cloudSync && window.cloudSync.enabled && (!target || !target.isSample)) {
+        try {
+          await window.cloudSync.removeQuiz(quizId);
+          showToast('Đã xóa bộ đề khỏi kho đề chung.', 'info');
+        } catch (err) {
+          console.error(err);
+          showToast('Chưa xóa được trên cloud: ' + (err.message || 'Lỗi'), 'warning');
+        }
+      } else {
+        showToast('Đã xóa bộ đề.', 'info');
+      }
+    }
+
+    async function syncAllToCloud(onlySubjectId = null) {
+      try {
+        // Nếu đang kết nối dở thì chờ kết nối xong trước
+        if (window.cloudSyncStatus === 'connecting' && window.cloudSyncReadyPromise) {
+          showToast('Đang kết nối kho dùng chung... ⏳', 'info');
+          await window.cloudSyncReadyPromise;
+        }
+        // Nếu vẫn chưa kết nối được, thử kết nối lại 1 lần nữa
+        if ((!window.cloudSync || !window.cloudSync.enabled) && typeof window.retryCloudSync === 'function') {
+          await window.retryCloudSync();
+        }
+        if (!window.cloudSync || !window.cloudSync.enabled) {
+          openOfflineSyncModal();
+          return;
+        }
+        const subjectList = onlySubjectId ? [getSubject(onlySubjectId)] : SUBJECT_META;
+        let syncedQuizzes = 0;
+        let syncedDocs = 0;
+        let errors = 0;
+        let lastErr = '';
+
+        showToast('Đang đồng bộ lên kho dùng chung... ⏳', 'info');
+
+        for (const s of subjectList) {
+          const quizzes = (appData.quizzes[s.id] || []).filter(q => !q.isSample);
+          for (const qz of quizzes) {
+            try {
+              await window.cloudSync.saveQuiz({ ...qz, subjectId: s.id });
+              syncedQuizzes++;
+            } catch (err) {
+              console.error('Lỗi đồng bộ đề:', qz.title, err);
+              lastErr = (err.code || '') + ' ' + (err.message || '');
+              errors++;
+            }
+          }
+          if (!onlySubjectId) {
+            const docs = (appData.docs[s.id] || []).filter(d => !d.isSample);
+            for (const d of docs) {
+              try {
+                const payload = { ...d, subjectId: s.id };
+                if (JSON.stringify(payload).length > 1000000) payload.dataUrl = null;
+                await window.cloudSync.saveDoc(payload);
+                syncedDocs++;
+              } catch (err) {
+                console.error('Lỗi đồng bộ tài liệu:', d.name, err);
+                lastErr = (err.code || '') + ' ' + (err.message || '');
+                errors++;
+              }
+            }
+          }
+        }
+
+        if (errors > 0) {
+          showToast(`Đã đồng bộ ${syncedQuizzes} đề${onlySubjectId ? '' : `, ${syncedDocs} tài liệu`} (${errors} mục lỗi). Lỗi: ${lastErr}`, 'warning');
+        } else if (syncedQuizzes === 0 && syncedDocs === 0) {
+          showToast('Chưa có đề hoặc tài liệu mới nào để đồng bộ.', 'info');
+        } else {
+          showToast(`Đồng bộ thành công ${syncedQuizzes} bộ đề${onlySubjectId ? '' : ` và ${syncedDocs} tài liệu`}! Mọi người đã thấy ngay 🎉`, 'success');
+        }
+      } catch (e) {
+        console.error('Lỗi syncAllToCloud:', e);
+        showToast('Có lỗi khi đồng bộ: ' + (e.message || 'Không xác định'), 'error');
+      }
+    }
+
+    function openOfflineSyncModal() {
+      const reason = window.cloudSyncError || 'Môi trường mở web hiện tại chưa bật kết nối đồng bộ chung.';
+      openModal(`
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 fade-in border border-cream-200 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-800">☁️ Cách bật chữ xanh Online</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-cream-100 text-slate-500">✕</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-blush-50 border border-blush-200 text-xs text-rose-700 leading-relaxed">
+            <b>Lý do đang ở Chế độ cục bộ:</b> ${escapeHtml(reason)}
+          </div>
+          <div class="p-4 rounded-2xl bg-mint-50/70 border border-mint-200 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <div class="font-extrabold text-mint-700 text-sm">✨ 4 bước bật "Đồng bộ chung • Online" (miễn phí):</div>
+            <div><b>1.</b> Tạo project mới trên <b>Firebase Console</b> → chọn <b>Build → Authentication → Get started → Sign-in method → Anonymous → Bật (Enable)</b>.</div>
+            <div><b>2.</b> Vào <b>Build → Firestore Database → Create database</b> → vào tab <b>Rules</b>, dán đoạn quyền mẫu và bấm <b>Publish</b>:</div>
+            <button type="button" onclick="copyRulesSnippet()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mint-100 border border-mint-200 text-mint-700 font-bold transition">📋 Copy đoạn Rules mẫu</button>
+            <div><b>3.</b> Vào <b>Project settings</b> (bánh răng) → thêm Web App (<code>&lt;/&gt;</code>) → copy các thông số dán vào <code>MANUAL_FIREBASE_CONFIG</code> trong file <code>index.html</code>.</div>
+            <div><b>4.</b> Đưa file <code>index.html</code> lên <b>Netlify Drop / GitHub Pages / Vercel</b> (dùng link <code>https://</code>) là sẽ hiện chữ xanh <b>Đồng bộ chung • Online</b> nha! 🐰</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-blush-50/60 border border-blush-200 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <div class="font-extrabold text-blush-500 text-sm">🔥 Dán mã Firebase tại đây (không cần sửa code)</div>
+            <div>Dán nguyên đoạn <code>const firebaseConfig = { ... }</code> copy từ Firebase Console vào ô dưới rồi bấm Lưu.</div>
+            <textarea id="firebase-config-input" rows="6" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  authDomain: "...",&#10;  projectId: "...",&#10;  storageBucket: "...",&#10;  messagingSenderId: "...",&#10;  appId: "..."&#10;};' class="w-full px-3 py-2 rounded-xl bg-white border border-blush-200 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-blush-200"></textarea>
+            <div class="flex gap-2">
+              <button type="button" onclick="saveFirebaseConfigFromInput()" class="flex-1 py-2 rounded-xl bg-blush-500 hover:bg-blush-400 text-white font-bold transition">💾 Lưu &amp; kết nối</button>
+              <button type="button" onclick="clearFirebaseConfig()" class="px-3 py-2 rounded-xl bg-white hover:bg-cream-100 border border-cream-200 text-slate-600 font-bold transition">Xóa mã</button>
+            </div>
+          </div>
+          <div class="space-y-2.5 pt-1">
+            <button onclick="closeModal(); syncAllToCloud();" class="w-full py-2.5 px-4 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-sm font-bold transition">🔄 Thử kết nối lại</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportSharedBundle()" class="py-2.5 px-3 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-500 border border-blush-200 text-xs font-bold transition">📦 Xuất gói dữ liệu</button>
+              <label class="py-2.5 px-3 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 border border-cream-200 text-xs font-bold text-center cursor-pointer transition">
+                📥 Nhập gói dữ liệu
+                <input type="file" accept=".json" class="hidden" onchange="importSharedBundle(this.files[0])" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveFirebaseConfigFromInput() {
+      const raw = (document.getElementById('firebase-config-input').value || '').trim();
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+      const cfg = {};
+      keys.forEach(k => {
+        const m = raw.match(new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']'));
+        if (m) cfg[k] = m[1].trim();
+      });
+      if (!cfg.apiKey || !cfg.projectId) {
+        showToast('Chưa đọc được apiKey / projectId. Hãy dán đúng đoạn firebaseConfig nhé!', 'warning');
+        return;
+      }
+      localStorage.setItem('studybunny_firebase_config', JSON.stringify(cfg));
+      showToast('Đã lưu mã Firebase! Đang tải lại trang... 🔥', 'success');
+      setTimeout(() => location.reload(), 900);
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem('studybunny_firebase_config');
+      showToast('Đã xóa mã Firebase. Đang tải lại trang...', 'info');
+      setTimeout(() => location.reload(), 700);
+    }
+
+    function copyRulesSnippet() {
+      const rules = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /artifacts/{appId}/public/data/{col}/{docId} {\n      allow read, write: if request.auth != null;\n    }\n  }\n}`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = rules;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Đã copy đoạn Rules mẫu! Dán vào Firestore → Rules nhé 📋', 'success');
+      } catch (e) {
+        showToast('Không copy tự động được, bạn hãy mở hướng dẫn và copy thủ công nhé.', 'warning');
+      }
+    }
+
+    function exportSharedBundle() {
+      const payload = {
+        exportedAt: Date.now(),
+        docs: {},
+        quizzes: {}
+      };
+      SUBJECT_META.forEach(s => {
+        payload.docs[s.id] = (appData.docs[s.id] || []).filter(d => !d.isSample);
+        payload.quizzes[s.id] = (appData.quizzes[s.id] || []).filter(q => !q.isSample);
+      });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `StudyBunny_DuLieu_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Đã xuất gói dữ liệu! Gửi file này cho bạn bè để nhập vào web nhé 🐰', 'success');
+    }
+
+    async function importSharedBundle(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        let addedDocs = 0;
+        let addedQuizzes = 0;
+        SUBJECT_META.forEach(s => {
+          const incomingDocs = (data.docs && Array.isArray(data.docs[s.id])) ? data.docs[s.id] : [];
+          const existingDocIds = new Set((appData.docs[s.id] || []).map(d => d.id));
+          incomingDocs.forEach(d => {
+            if (!existingDocIds.has(d.id)) {
+              appData.docs[s.id].unshift(d);
+              addedDocs++;
+            }
+          });
+          const incomingQuizzes = (data.quizzes && Array.isArray(data.quizzes[s.id])) ? data.quizzes[s.id] : [];
+          const existingQuizIds = new Set((appData.quizzes[s.id] || []).map(q => q.id));
+          incomingQuizzes.forEach(q => {
+            if (!existingQuizIds.has(q.id)) {
+              appData.quizzes[s.id].push(q);
+              addedQuizzes++;
+            }
+          });
+        });
+        closeModal();
+        render();
+        showToast(`Đã nhập thành công ${addedQuizzes} bộ đề và ${addedDocs} tài liệu! 🎉`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('File gói dữ liệu không hợp lệ!', 'error');
+      }
+    }
+
+    /* =====================================================================
+       8. LUỒNG LÀM BÀI TRẮC NGHIỆM (THIẾT LẬP → LÀM BÀI → TÓM TẮT → XEM LẠI)
+    ===================================================================== */
+    function startQuizSetup(subjectId, quizId) {
+      const qz = (appData.quizzes[subjectId] || []).find(q => q.id === quizId);
+      if (!qz || !qz.questions || !qz.questions.length) {
+        showToast('Bộ đề này chưa có câu hỏi nào!', 'warning');
+        return;
+      }
+      state.subjectId = subjectId;
+      state.setupQuiz = {
+        title: qz.title,
+        questions: qz.questions.map((q, idx) => ({ ...q, source: q.source || `${qz.title} - Câu ${idx + 1}` })),
+        isRandom: false
+      };
+      state.view = 'quiz_setup';
+      render();
+    }
+
+    function startRandomQuizSetup(subjectId) {
+      const s = getSubject(subjectId);
+      const allQ = [];
+      (appData.quizzes[subjectId] || []).forEach(qz => {
+        (qz.questions || []).forEach((q, idx) => {
+          allQ.push({ ...q, source: q.source || `${qz.title} - Câu ${idx + 1}` });
+        });
+      });
+      if (!allQ.length) {
+        showToast('Chưa có câu hỏi nào trong học phần này!', 'warning');
+        return;
+      }
+      state.subjectId = subjectId;
+      state.setupQuiz = {
+        title: `Đề tổng hợp ${s.name}`,
+        questions: allQ,
+        isRandom: true
+      };
+      state.view = 'quiz_setup';
+      render();
+    }
+
+    function renderQuizSetup() {
+      const s = getSubject(state.subjectId);
+      const sq = state.setupQuiz;
+      const maxQ = sq.questions.length;
+      const defaultQ = Math.min(25, maxQ);
+
+      return `
+        <div class="space-y-5">
+          <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 flex-wrap">
+            <button onclick="navigateHome()" class="hover:text-mint-700 font-medium">Trang chủ</button>
+            <span>›</span>
+            <button onclick="openSubject('${s.id}', 'quizzes')" class="hover:text-mint-700 font-medium">${s.name}</button>
+            <span>›</span>
+            <span class="font-bold text-slate-800">Thiết lập bài thi</span>
+          </nav>
+
+          <div class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-card">
+            <h1 class="text-2xl font-extrabold text-slate-800 pb-3 border-b-2 border-coral-500 inline-block mb-6">Thiết lập bài thi</h1>
+
+            <form id="quiz-setup-form" onsubmit="openConfirmStartModal(event)" class="space-y-5 max-w-2xl">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-center">
+                <label class="sm:col-span-4 text-sm font-bold text-slate-700">Tên bài thi</label>
+                <div class="sm:col-span-8">
+                  <input id="setup-title" type="text" required value="${escapeHtml(sq.title)}" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-start">
+                <label class="sm:col-span-4 text-sm font-bold text-slate-700 sm:pt-1">Chế độ làm bài</label>
+                <div class="sm:col-span-8 space-y-2 text-sm">
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="radio" name="setup-mode" value="exam" checked onchange="document.getElementById('setup-time-row').classList.remove('opacity-40')" class="accent-mint-700" />
+                    <span>Thi mô phỏng có giới hạn thời gian</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="radio" name="setup-mode" value="practice" onchange="document.getElementById('setup-time-row').classList.add('opacity-40')" class="accent-mint-700" />
+                    <span>Ôn tập không giới hạn thời gian, xem đáp án khi cần</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="setup-time-row" class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-start transition">
+                <label class="sm:col-span-4 text-sm font-bold text-slate-700 sm:pt-2">Thời gian làm bài</label>
+                <div class="sm:col-span-8 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <input id="setup-minutes" type="number" min="1" max="240" value="60" class="w-28 px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-mint-200" />
+                    <span class="text-sm text-slate-600">phút</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    ${[30, 45, 60, 90].map(m => `
+                      <button type="button" onclick="document.getElementById('setup-minutes').value = ${m}" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-mint-100 border border-cream-200 text-xs font-bold text-slate-700 transition">${m} phút</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-center">
+                <label class="sm:col-span-4 text-sm font-bold text-slate-700">Số câu hỏi</label>
+                <div class="sm:col-span-8 flex items-center gap-2">
+                  <input id="setup-count" type="number" min="1" max="${maxQ}" value="${defaultQ}" class="w-28 px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-mint-200" />
+                  <span class="text-sm text-slate-500">/ ${maxQ} câu có nội dung</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-center">
+                <label class="sm:col-span-4 text-sm font-bold text-slate-700">Thang điểm</label>
+                <div class="sm:col-span-8">
+                  <select id="setup-scale" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200">
+                    <option value="10" selected>10 điểm</option>
+                    <option value="100">100 điểm</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-center">
+                <label class="sm:col-span-4 text-sm font-bold text-slate-700">Hiển thị câu hỏi</label>
+                <div class="sm:col-span-8">
+                  <select id="setup-layout" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-200">
+                    <option value="single" selected>Một câu mỗi trang</option>
+                    <option value="all">Tất cả trên một trang</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-start">
+                <label class="sm:col-span-4 text-sm font-bold text-slate-700 sm:pt-1">Tùy chọn</label>
+                <div class="sm:col-span-8 space-y-2 text-sm">
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input id="setup-shuffle-q" type="checkbox" checked class="accent-mint-700 w-4 h-4 rounded" />
+                    <span>Xáo trộn thứ tự câu hỏi</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input id="setup-shuffle-opt" type="checkbox" class="accent-mint-700 w-4 h-4 rounded" />
+                    <span>Xáo trộn phương án trả lời</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-4 border-t border-cream-200">
+                <button type="button" onclick="openSubject('${s.id}', 'quizzes')" class="px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-sm font-bold transition">Quay lại</button>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-mint-700 hover:bg-mint-600 text-white text-sm font-bold shadow-sm transition">Bắt đầu làm bài</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function openConfirmStartModal(e) {
+      e.preventDefault();
+      const title = document.getElementById('setup-title').value.trim() || state.setupQuiz.title;
+      const mode = document.querySelector('input[name="setup-mode"]:checked').value;
+      const minutes = Math.max(1, parseInt(document.getElementById('setup-minutes').value, 10) || 60);
+      const maxQ = state.setupQuiz.questions.length;
+      const count = Math.min(maxQ, Math.max(1, parseInt(document.getElementById('setup-count').value, 10) || maxQ));
+      const scale = parseInt(document.getElementById('setup-scale').value, 10) || 10;
+      const layout = document.getElementById('setup-layout').value;
+      const shuffleQ = document.getElementById('setup-shuffle-q').checked;
+      const shuffleOpt = document.getElementById('setup-shuffle-opt').checked;
+
+      window._pendingQuizConfig = { title, mode, minutes, count, scale, layout, shuffleQ, shuffleOpt };
+
+      const msg = mode === 'exam'
+        ? `Bạn có <b>${minutes} phút</b> để hoàn thành <b>${count} câu hỏi</b>. Đồng hồ sẽ bắt đầu ngay khi xác nhận.`
+        : `Bạn sẽ ôn tập <b>${count} câu hỏi</b> không giới hạn thời gian và có thể xem đáp án bất cứ lúc nào.`;
+
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in border border-cream-200">
+          <h3 class="text-xl font-extrabold text-slate-800 mb-3">Bắt đầu làm bài?</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-6">${msg}</p>
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-sm font-bold">Hủy</button>
+            <button onclick="closeModal(); beginQuizSession();" class="px-6 py-2.5 rounded-xl bg-mint-700 hover:bg-mint-600 text-white text-sm font-bold shadow-sm">Xác nhận</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function beginQuizSession() {
+      const cfg = window._pendingQuizConfig;
+      if (!cfg) return;
+      let pool = state.setupQuiz.questions.map(q => ({ ...q, options: q.options.slice() }));
+      if (cfg.shuffleQ) pool = shuffleArray(pool);
+      pool = pool.slice(0, cfg.count);
+
+      if (cfg.shuffleOpt) {
+        pool = pool.map(q => {
+          const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+          const shuffled = shuffleArray(indexed);
+          return {
+            ...q,
+            options: shuffled.map(x => x.text),
+            answer: shuffled.findIndex(x => x.isCorrect)
+          };
+        });
+      }
+
+      state.session = {
+        subjectId: state.subjectId,
+        title: cfg.title,
+        mode: cfg.mode,
+        minutes: cfg.minutes,
+        scale: cfg.scale,
+        layout: cfg.layout,
+        questions: pool,
+        answers: {},
+        flags: {},
+        revealed: {},
+        currentIndex: 0,
+        startedAt: Date.now(),
+        endedAt: null,
+        remainingSec: cfg.minutes * 60
+      };
+
+      stopTimer();
+      if (cfg.mode === 'exam') {
+        state.timerInterval = setInterval(() => {
+          if (!state.session) return stopTimer();
+          state.session.remainingSec--;
+          const timerEl = document.getElementById('quiz-timer-display');
+          if (timerEl) timerEl.textContent = formatDuration(state.session.remainingSec);
+          if (state.session.remainingSec <= 0) {
+            stopTimer();
+            showToast('Hết giờ làm bài! Hệ thống tự động nộp bài của bạn.', 'warning');
+            finalizeSubmit();
+          }
+        }, 1000);
+      }
+
+      state.view = 'quiz_active';
+      render();
+    }
+
+    function renderQuizActive() {
+      const ses = state.session;
+      const total = ses.questions.length;
+      const answeredCount = Object.keys(ses.answers).length;
+      const flaggedCount = Object.values(ses.flags).filter(Boolean).length;
+
+      return `
+        <div class="space-y-5">
+          <!-- Top Quiz Bar -->
+          <div class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-5 shadow-card flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h1 class="font-extrabold text-slate-800 text-base sm:text-lg truncate">${escapeHtml(ses.title)}</h1>
+              <div class="text-xs text-slate-500 mt-0.5">Đã trả lời <b>${answeredCount}/${total}</b> · Đặt cờ <b>${flaggedCount}</b></div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              ${ses.mode === 'exam' ? `
+                <div class="px-3.5 py-2 rounded-2xl bg-blush-50 border border-blush-200 text-blush-500 font-extrabold text-sm flex items-center gap-1.5">
+                  <span>⏱️</span>
+                  <span id="quiz-timer-display">${formatDuration(ses.remainingSec)}</span>
+                </div>
+              ` : `
+                <div class="px-3.5 py-2 rounded-2xl bg-mint-50 border border-mint-200 text-mint-700 font-bold text-xs">✨ Chế độ ôn tập</div>
+              `}
+              <button onclick="goToSummary()" class="px-4 py-2 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">Tóm tắt &amp; Nộp bài</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Question Area -->
+            <div class="lg:col-span-8 space-y-4">
+              ${ses.layout === 'all'
+                ? ses.questions.map((q, idx) => renderQuestionCard(q, idx)).join('')
+                : renderQuestionCard(ses.questions[ses.currentIndex], ses.currentIndex)
+              }
+
+              ${ses.layout === 'single' ? `
+                <div class="flex items-center justify-between gap-3 pt-2">
+                  <button onclick="jumpToQuestion(${Math.max(0, ses.currentIndex - 1)})" ${ses.currentIndex === 0 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-white border border-cream-200 text-slate-700 text-sm font-bold disabled:opacity-40 hover:bg-cream-100 transition">← Câu trước</button>
+                  ${ses.currentIndex < total - 1
+                    ? `<button onclick="jumpToQuestion(${ses.currentIndex + 1})" class="px-5 py-2.5 rounded-xl bg-mint-700 hover:bg-mint-600 text-white text-sm font-bold shadow-sm transition">Câu tiếp theo →</button>`
+                    : `<button onclick="goToSummary()" class="px-5 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-sm font-bold shadow-sm transition">Hoàn thành &amp; Nộp bài</button>`
+                  }
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Question Navigator Palette -->
+            <div class="lg:col-span-4 bg-white rounded-3xl border border-cream-200 p-5 shadow-card lg:sticky lg:top-20">
+              <div class="font-extrabold text-slate-800 text-sm mb-3">Bảng câu hỏi</div>
+              <div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
+                ${ses.questions.map((_, i) => {
+                  const isAns = ses.answers[i] !== undefined;
+                  const isFlag = !!ses.flags[i];
+                  const isCurr = ses.layout === 'single' && ses.currentIndex === i;
+                  let cls = 'bg-cream-50 border-cream-200 text-slate-600 hover:bg-cream-100';
+                  if (isAns) cls = 'bg-mint-600 border-mint-600 text-white';
+                  if (isCurr) cls += ' ring-2 ring-blush-400 ring-offset-1';
+                  return `
+                    <button onclick="jumpToQuestion(${i})" class="relative h-10 rounded-xl border text-xs font-extrabold transition ${cls}">
+                      ${i + 1}
+                      ${isFlag ? '<span class="absolute -top-1 -right-1 text-[10px]">🚩</span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="mt-4 pt-3 border-t border-cream-200 flex flex-wrap gap-3 text-[11px] text-slate-500">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-mint-600 inline-block"></span> Đã làm</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-cream-100 border border-cream-200 inline-block"></span> Chưa làm</span>
+                <span>🚩 Đặt cờ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestionCard(q, idx) {
+      const ses = state.session;
+      const chosen = ses.answers[idx];
+      const isFlag = !!ses.flags[idx];
+      const isRevealed = ses.mode === 'practice' && !!ses.revealed[idx];
+      const letters = ['a', 'b', 'c', 'd', 'e'];
+
+      return `
+        <div id="question-card-${idx}" class="bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-card">
+          <div class="bg-cream-100/80 border-b border-cream-200 px-5 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+              <span class="font-extrabold text-slate-800">Câu hỏi ${idx + 1}</span>
+              <span class="text-slate-400">${chosen !== undefined ? 'Đã trả lời' : 'Chưa trả lời'}</span>
+            </div>
+            <button onclick="toggleFlag(${idx})" class="px-3 py-1 rounded-full text-xs font-bold border transition ${isFlag ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-cream-200 text-slate-600 hover:bg-amber-50'}">
+              ${isFlag ? '🚩 Đã đặt cờ' : '🏳️ Đặt cờ'}
+            </button>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="text-sm sm:text-base text-slate-800 font-semibold leading-relaxed whitespace-pre-line">${escapeHtml(q.text)}</div>
+            <div class="space-y-2.5">
+              ${q.options.map((opt, optIdx) => {
+                const selected = chosen === optIdx;
+                let rowCls = selected
+                  ? 'bg-mint-50 border-mint-500 text-mint-800 font-semibold'
+                  : 'bg-cream-50/50 border-cream-200 text-slate-700 hover:bg-cream-100/70';
+                if (isRevealed) {
+                  if (optIdx === q.answer) rowCls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+                  else if (selected && optIdx !== q.answer) rowCls = 'bg-rose-50 border-rose-300 text-rose-800 font-semibold';
+                }
+                return `
+                  <label onclick="selectAnswer(${idx}, ${optIdx})" class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition text-sm ${rowCls}">
+                    <input type="radio" name="q_${idx}" ${selected ? 'checked' : ''} class="mt-0.5 accent-mint-700" />
+                    <span><b>${letters[optIdx] || (optIdx + 1)}.</b> ${escapeHtml(opt)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+
+            ${ses.mode === 'practice' ? `
+              <div class="pt-2">
+                <button onclick="toggleRevealAnswer(${idx})" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">
+                  ${isRevealed ? '🙈 Ẩn đáp án' : '💡 Xem đáp án & giải thích'}
+                </button>
+                ${isRevealed ? `
+                  <div class="mt-3 p-4 rounded-2xl bg-[#FFFBEB] border border-amber-200 text-sm text-amber-950">
+                    <div class="font-bold mb-1">Đáp án đúng: ${(letters[q.answer] || '').toUpperCase()}. ${escapeHtml(q.options[q.answer] || '')}</div>
+                    <div class="text-xs leading-relaxed text-amber-900">${escapeHtml(q.explanation || 'Chưa có lời giải thích chi tiết.')}</div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectAnswer(qIdx, optIdx) {
+      if (!state.session) return;
+      if (state.session.answers[qIdx] === optIdx) return; // tránh vẽ lại 2 lần do label + radio
+      state.session.answers[qIdx] = optIdx;
+      render({ soft: true });
+    }
+
+    function toggleFlag(qIdx) {
+      if (!state.session) return;
+      state.session.flags[qIdx] = !state.session.flags[qIdx];
+      render({ soft: true });
+    }
+
+    function toggleRevealAnswer(qIdx) {
+      if (!state.session) return;
+      state.session.revealed[qIdx] = !state.session.revealed[qIdx];
+      render({ soft: true });
+    }
+
+    function jumpToQuestion(idx) {
+      if (!state.session) return;
+      state.session.currentIndex = idx;
+      state.view = 'quiz_active';
+      render();
+      if (state.session.layout === 'all') {
+        setTimeout(() => {
+          const el = document.getElementById('question-card-' + idx);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+      }
+    }
+
+    function goToSummary() {
+      state.view = 'quiz_summary';
+      render();
+    }
+
+    function renderQuizSummary() {
+      const ses = state.session;
+      const total = ses.questions.length;
+      const answeredCount = Object.keys(ses.answers).length;
+      const flaggedCount = Object.values(ses.flags).filter(Boolean).length;
+
+      return `
+        <div class="space-y-5">
+          <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 flex-wrap">
+            <button onclick="navigateHome()" class="hover:text-mint-700 font-medium">Trang chủ</button>
+            <span>›</span>
+            <span class="font-bold text-slate-800">Tóm tắt bài làm</span>
+          </nav>
+
+          <div class="bg-white rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-card">
+            <h1 class="text-2xl font-extrabold text-slate-800 pb-3 border-b-2 border-coral-500 inline-block mb-3">Tóm tắt lần làm bài</h1>
+            <p class="text-sm text-slate-600 mb-6">
+              Đã trả lời <b>${answeredCount} / ${total}</b> câu hỏi. (Đã đặt cờ <b>${flaggedCount}</b> câu). Bạn có thể quay lại những câu chưa hoàn thành trước khi nộp.
+            </p>
+
+            <div class="divide-y divide-cream-200 border-t border-b border-cream-200 max-h-[60vh] overflow-y-auto">
+              ${ses.questions.map((_, i) => {
+                const isAns = ses.answers[i] !== undefined;
+                const isFlag = !!ses.flags[i];
+                return `
+                  <button onclick="jumpToQuestion(${i})" class="w-full py-3.5 px-2 flex items-center justify-between hover:bg-cream-50 transition text-left">
+                    <span class="font-bold text-coral-600 text-sm">Câu ${i + 1}</span>
+                    <span class="flex items-center gap-2 text-xs sm:text-sm ${isAns ? 'text-mint-700 font-semibold' : 'text-slate-500'}">
+                      ${isFlag ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs">🚩 Đặt cờ</span>' : ''}
+                      <span>${isAns ? 'Đã trả lời' : 'Chưa trả lời'}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-6">
+              <button onclick="state.view = 'quiz_active'; render();" class="px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-sm font-bold transition">Quay lại làm bài</button>
+              <button onclick="openConfirmSubmitModal()" class="px-6 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-sm font-bold shadow-sm transition">Nộp bài và kết thúc</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openConfirmSubmitModal() {
+      const ses = state.session;
+      const unanswered = ses.questions.length - Object.keys(ses.answers).length;
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in border border-cream-200">
+          <h3 class="text-xl font-extrabold text-slate-800 mb-3">Nộp bài và kết thúc?</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-6">
+            Bạn còn <b>${unanswered}</b> câu chưa trả lời. Sau khi nộp, bạn không thể thay đổi bài làm.
+          </p>
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-sm font-bold">Hủy</button>
+            <button onclick="closeModal(); finalizeSubmit();" class="px-6 py-2.5 rounded-xl bg-mint-700 hover:bg-mint-600 text-white text-sm font-bold shadow-sm">Xác nhận</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function finalizeSubmit() {
+      stopTimer();
+      const ses = state.session;
+      ses.endedAt = Date.now();
+      const total = ses.questions.length;
+      let correct = 0;
+      ses.questions.forEach((q, i) => {
+        if (ses.answers[i] === q.answer) correct++;
+      });
+      const score = total > 0 ? Number(((correct / total) * ses.scale).toFixed(2)) : 0;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      const histObj = {
+        id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        subjectId: ses.subjectId,
+        subjectName: getSubject(ses.subjectId).name,
+        title: ses.title,
+        startedAt: ses.startedAt,
+        endedAt: ses.endedAt,
+        correct,
+        total,
+        score,
+        scale: ses.scale,
+        pct
+      };
+      appData.history.unshift(histObj);
+      if (appData.history.length > 50) appData.history = appData.history.slice(0, 50);
+      if (window.cloudSync && window.cloudSync.enabled) {
+        window.cloudSync.saveHistory(histObj).catch(err => {
+          console.error(err);
+          if (typeof showToast === 'function') showToast('Chưa lưu được lịch sử lên đám mây, hãy kiểm tra Rules nhé!', 'error');
+        });
+      }
+
+      state.reviewFilter = 'all';
+      state.view = 'quiz_review';
+      render();
+    }
+
+    function renderQuizReview() {
+      const ses = state.session;
+      const total = ses.questions.length;
+      const durationSec = (ses.endedAt - ses.startedAt) / 1000;
+      let correct = 0;
+      let wrongOrUnanswered = 0;
+      let flaggedCount = 0;
+
+      ses.questions.forEach((q, i) => {
+        if (ses.answers[i] === q.answer) correct++;
+        else wrongOrUnanswered++;
+        if (ses.flags[i]) flaggedCount++;
+      });
+
+      const score = total > 0 ? ((correct / total) * ses.scale).toFixed(2).replace(/\.00$/, '') : 0;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const letters = ['a', 'b', 'c', 'd', 'e'];
+
+      const filteredIndices = ses.questions.map((_, i) => i).filter(i => {
+        const q = ses.questions[i];
+        const isCorrect = ses.answers[i] === q.answer;
+        if (state.reviewFilter === 'wrong') return !isCorrect;
+        if (state.reviewFilter === 'flagged') return !!ses.flags[i];
+        return true;
+      });
+
+      return `
+        <div class="space-y-5">
+          <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 flex-wrap">
+            <button onclick="navigateHome()" class="hover:text-mint-700 font-medium">Trang chủ</button>
+            <span>›</span>
+            <span>Kết quả bài thi</span>
+            <span>›</span>
+            <span class="font-bold text-slate-800">Xem lại</span>
+          </nav>
+
+          <div class="bg-white rounded-3xl border border-cream-200 p-6 shadow-card space-y-5">
+            <h1 class="text-2xl font-extrabold text-slate-800 pb-2 border-b-2 border-coral-500 inline-block">${escapeHtml(ses.title)}</h1>
+
+            <div class="rounded-2xl overflow-hidden border border-cream-200 text-sm">
+              ${[
+                ['Bắt đầu vào lúc', formatDateTime(ses.startedAt)],
+                ['Trạng thái', 'Đã xong'],
+                ['Kết thúc lúc', formatDateTime(ses.endedAt)],
+                ['Thời gian thực hiện', formatDuration(durationSec)],
+                ['Số câu đúng', `${correct} trên ${total} câu có đáp án`],
+                ['Điểm', `<b>${score} trên ${ses.scale} (${pct}%)</b>`],
+              ].map(([k, v], idx) => `
+                <div class="grid grid-cols-12 ${idx % 2 === 0 ? 'bg-cream-100/70' : 'bg-white'} border-b last:border-b-0 border-cream-200">
+                  <div class="col-span-5 sm:col-span-3 px-4 py-2.5 font-bold text-slate-700 text-right border-r border-cream-200">${k}</div>
+                  <div class="col-span-7 sm:col-span-9 px-4 py-2.5 text-slate-800">${v}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="state.reviewFilter = 'all'; render();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${state.reviewFilter === 'all' ? 'bg-mint-700 text-white border-mint-700' : 'bg-cream-100 text-slate-700 border-cream-200 hover:bg-cream-200'}">
+                  Tất cả câu hỏi (${total})
+                </button>
+                <button onclick="state.reviewFilter = 'wrong'; render();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${state.reviewFilter === 'wrong' ? 'bg-blush-500 text-white border-blush-500' : 'bg-cream-100 text-slate-700 border-cream-200 hover:bg-cream-200'}">
+                  Chỉ câu sai và chưa trả lời (${wrongOrUnanswered})
+                </button>
+                <button onclick="state.reviewFilter = 'flagged'; render();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${state.reviewFilter === 'flagged' ? 'bg-amber-500 text-white border-amber-500' : 'bg-cream-100 text-slate-700 border-cream-200 hover:bg-cream-200'}">
+                  🚩 Chỉ câu đặt cờ (${flaggedCount})
+                </button>
+              </div>
+              <button onclick="openSubject('${ses.subjectId}', 'quizzes')" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+                Hoàn thành việc xem lại
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${filteredIndices.length === 0 ? `
+              <div class="bg-white rounded-3xl border border-cream-200 p-10 text-center text-slate-500 text-sm">
+                Không có câu hỏi nào trong mục lọc này 🎉
+              </div>
+            ` : filteredIndices.map(i => {
+              const q = ses.questions[i];
+              const chosen = ses.answers[i];
+              const isAnswered = chosen !== undefined;
+              const isCorrect = chosen === q.answer;
+              const isFlag = !!ses.flags[i];
+              const statusText = !isAnswered ? 'Chưa trả lời' : (isCorrect ? 'Đúng' : 'Sai');
+              const statusCls = !isAnswered ? 'text-slate-500' : (isCorrect ? 'text-emerald-700' : 'text-rose-600');
+
+              return `
+                <div class="bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-card">
+                  <div class="bg-cream-100/80 border-b border-cream-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                      <span class="font-extrabold text-slate-800">Câu hỏi ${i + 1}</span>
+                      <span class="font-bold ${statusCls}">${statusText}</span>
+                      <span class="text-slate-400">${escapeHtml(q.source || '')}</span>
+                    </div>
+                    ${isFlag ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-bold">🚩 Đã đặt cờ</span>' : ''}
+                  </div>
+
+                  <div class="p-5 space-y-4">
+                    <div class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed whitespace-pre-line">${escapeHtml(q.text)}</div>
+
+                    <div class="space-y-2">
+                      ${q.options.map((opt, idx) => {
+                        const isAnsOpt = idx === q.answer;
+                        const isChosenWrong = chosen === idx && idx !== q.answer;
+                        let rowCls = 'bg-white border-transparent text-slate-700';
+                        if (isAnsOpt) rowCls = 'bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold';
+                        else if (isChosenWrong) rowCls = 'bg-rose-50 border-rose-200 text-rose-800 font-semibold';
+                        return `
+                          <div class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border text-sm ${rowCls}">
+                            <input type="radio" disabled ${chosen === idx ? 'checked' : ''} class="mt-0.5" />
+                            <span><b>${letters[idx] || (idx+1)}.</b> ${escapeHtml(opt)}</span>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-[#FFFBEB] border border-amber-200 text-sm text-amber-950">
+                      <div class="font-bold mb-1">Đáp án tham khảo: ${(letters[q.answer] || '').toUpperCase()}. ${escapeHtml(q.options[q.answer] || '')}</div>
+                      <div class="text-xs leading-relaxed text-amber-900">${escapeHtml(q.explanation || 'Chưa có lời giải thích chi tiết.')}</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       9. LỊCH SỬ LÀM BÀI
+    ===================================================================== */
+    async function clearAllHistory() {
+      if (!confirm('Xóa toàn bộ lịch sử làm bài của tài khoản này?')) return;
+      appData.history = [];
+      try {
+        if (window.cloudSync && window.cloudSync.enabled) await window.cloudSync.clearHistory();
+      } catch (e) { console.error(e); }
+      openHistoryModal();
+    }
+
+    function openHistoryModal() {
+      const list = appData.history || [];
+      openModal(`
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 fade-in border border-cream-200 max-h-[85vh] flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-800">📜 Lịch sử làm bài</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-cream-100 text-slate-500">✕</button>
+          </div>
+          <div class="flex-1 overflow-y-auto divide-y divide-cream-100">
+            ${list.length === 0 ? `<div class="py-10 text-center text-sm text-slate-400">Bạn chưa hoàn thành bài thi nào. Hãy chọn một học phần và làm thử nhé! 🌸</div>` : list.map(h => `
+              <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-800 text-sm">${escapeHtml(h.title)}</div>
+                  <div class="text-xs text-slate-500">${escapeHtml(h.subjectName)} · ${formatDateTime(h.endedAt)}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full bg-mint-50 border border-mint-200 text-mint-700 text-xs font-extrabold">${h.score}/${h.scale} (${h.pct}%)</span>
+                  <span class="text-xs text-slate-500">${h.correct}/${h.total} câu đúng</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex justify-between items-center pt-4 mt-4 border-t border-cream-200">
+            ${list.length ? `<button onclick="clearAllHistory()" class="text-xs text-blush-500 hover:underline font-semibold">Xóa lịch sử</button>` : '<span></span>'}
+            <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-mint-600 text-white text-sm font-bold">Đóng</button>
+          </div>
+        </div>
+      `);
+    }
+
+    render();
+  </script>
+</body>
+</html>
